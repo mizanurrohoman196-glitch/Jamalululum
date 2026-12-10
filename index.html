@@ -219,6 +219,15 @@ body::before{background:radial-gradient(circle at 0% 0%,rgba(18,184,134,.22),tra
 
 /* ===== ফন্ট: সবকিছু টিরো বাংলা, শুধু মাদরাসার নাম আলাদা ===== */
 .brand strong,.welcome h1,#splash h1,.about-card h2,.sh-h h2{font-family:'Hind Siliguri','Noto Sans Bengali','Nirmala UI',sans-serif;font-weight:700}
+
+/* ছবি আপলোড ফিল্ড */
+.pf-row{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.pf-pv,.pf-nov{width:72px;height:92px;border-radius:14px;border:2px solid var(--gold);background:var(--soft);flex-shrink:0}
+.pf-pv{object-fit:cover}.pf-nov{display:grid;place-items:center;font-size:26px}
+.pf-btns{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pf-btn{display:block;border:1px solid var(--g3);background:linear-gradient(135deg,var(--soft),var(--card));color:var(--acc);border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:600;text-align:center;cursor:pointer}
+.pf-btn:active{transform:scale(.98)}
+.pf-st{font-size:12px;color:var(--muted);min-height:16px;margin:0 0 8px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -252,7 +261,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 const en=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)),tot=o=>{const v=Object.values(o).map(x=>parseFloat(en(x))).filter(x=>!isNaN(x));return v.length?String(Math.round(v.reduce((a,b)=>a+b,0)*100)/100):''},nb=v=>/^[\d.]+$/.test(v)?bn(v):v,avg=o=>{const v=Object.values(o).map(x=>parseFloat(en(x))).filter(x=>!isNaN(x));return v.length?String(Math.round(v.reduce((a,b)=>a+b,0)/v.length*100)/100):''};
 /* গুগল ড্রাইভের ছবির শেয়ার-লিংক থেকে সরাসরি ছবির ঠিকানা */
-const pu=u=>{u=String(u||'').trim();if(!u)return'';const m=/google\.com/.test(u)&&(u.match(/\/d\/([\w-]{10,})/)||u.match(/[?&]id=([\w-]{10,})/));return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w600':u};
+const pu=u=>{u=String(u||'').trim();if(!u)return'';const m=/google\.com/.test(u)&&(u.match(/\/d\/([\w-]{10,})/)||u.match(/[?&]id=([\w-]{10,})/));return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w360':u};
 let tok=localStorage.bs_tok||'',ST={},DB=null,LOADP=null;
 const live=()=>!!tok&&+tok.split('.')[0]>Date.now();
 /* ===== সিঙ্ক অবস্থা ===== */
@@ -794,8 +803,8 @@ function lgKind(){const k=$('#f_k').value,sh=(id,v)=>{const e=$('#g_'+id);if(e)e
 
 const FORMS={
  student:{t:'ছাত্র',chk:()=>CLN().length?'':'আগে মেনু থেকে "জামাত" পাতায় গিয়ে একটি জামাত যোগ করুন।',
-  f:[{k:'name',l:'ছাত্রের নাম',r:1},{k:'roll',l:'রোল নম্বর',r:1},{k:'father',l:'পিতার নাম'},{k:'cls',l:'জামাত',t:'sel',r:1,o:()=>CLN()},{k:'phone',l:'অভিভাবকের মোবাইল',t:'tel'},{k:'photo',l:'ছবির লিংক (ঐচ্ছিক)',t:'url',h:'গুগল ড্রাইভের শেয়ার লিংক বা ছবির ঠিকানা'}]},
- teacher:{t:'শিক্ষক',f:[{k:'name',l:'নাম',r:1},{k:'post',l:'পদবি'},{k:'subject',l:'বিষয়'},{k:'phone',l:'মোবাইল',t:'tel'},{k:'photo',l:'ছবির লিংক (ঐচ্ছিক)',t:'url'}]},
+  f:[{k:'name',l:'ছাত্রের নাম',r:1},{k:'roll',l:'রোল নম্বর',r:1},{k:'father',l:'পিতার নাম'},{k:'cls',l:'জামাত',t:'sel',r:1,o:()=>CLN()},{k:'phone',l:'অভিভাবকের মোবাইল',t:'tel'},{k:'photo',l:'ছাত্রের ছবি (ঐচ্ছিক)',t:'photo',kind:'student'}]},
+ teacher:{t:'শিক্ষক',f:[{k:'name',l:'নাম',r:1},{k:'post',l:'পদবি'},{k:'subject',l:'বিষয়'},{k:'phone',l:'মোবাইল',t:'tel'},{k:'photo',l:'শিক্ষকের ছবি (ঐচ্ছিক)',t:'photo',kind:'teacher'}]},
  notice:{t:'নোটিশ',f:[{k:'title',l:'বিষয় / শিরোনাম',r:1},{k:'date',l:'তারিখ',t:'date',r:1},{k:'ref',l:'স্মারক নং (ঐচ্ছিক)'},{k:'to',l:'কাদের জন্য (ঐচ্ছিক)',h:'যেমন: সকল ছাত্র ও অভিভাবক'},{k:'body',l:'নোটিশের বিবরণ',t:'area',r:1},{k:'signer',l:'স্বাক্ষরকারীর নাম'},{k:'desig',l:'স্বাক্ষরকারীর পদবি'}],def:()=>({date:TODAY(),signer:ST.director||'',desig:ST.designation||''})},
  class:{t:'জামাত',f:[{k:'name',l:'জামাতের নাম',r:1},{k:'books',l:'কিতাবের নাম (কমা দিয়ে আলাদা করুন)',t:'area',h:'যেমন: নাহু, সরফ, আকাইদ'},{k:'pass',l:'আলাদা পাশ নম্বর (ঐচ্ছিক, প্রতি লাইনে একটি)',t:'area',h:'কিতাবের নাম=নম্বর (ফাঁকা থাকলে সব কিতাবে ৩৫)'}],
   from:d=>({...d,books:(d.books||[]).join(', ')}),to:d=>({...d,books:String(d.books||'').split(/[,،\n]+/).map(x=>x.trim().normalize('NFC')).filter(Boolean)})},
@@ -818,10 +827,35 @@ const FORMS={
 
 const slotRow=s=>`<div class="sl"><select>${Object.entries(KD).map(([k,v])=>`<option value="${k}" ${s.k===k?'selected':''}>${v[0]} ${v[1]}</option>`).join('')}</select><input inputmode="numeric" placeholder="মিনিট" value="${esc(s.d||'')}"><input placeholder="শিরোনাম (ঐচ্ছিক)" value="${esc(s.t||'')}"><input placeholder="উস্তাদ (ঐচ্ছিক)" value="${esc(s.u||'')}"><button type="button" class="secondary" onclick="this.parentNode.remove()">✕</button></div>`;
 function slotAdd(){$('#f_slots').insertAdjacentHTML('beforeend',slotRow({k:'c',d:40}))}
+/* ===== ছবি: তোলা/বাছা → ছোট করা (৩৬০×৪৮০, ~৩০-৫০ KB) → গুগল ড্রাইভে জমা ===== */
+const photoFld=(id,val,f)=>`<div class="pf"><div class="pf-row"><img id="${id}_pv" class="pf-pv" ${val?`src="${esc(pu(val))}"`:'style="display:none"'} alt=""><div class="pf-nov" id="${id}_nov" ${val?'style="display:none"':''}>📷</div><div class="pf-btns"><label class="pf-btn">📷 ছবি তুলুন / বাছুন<input type="file" accept="image/*" hidden onchange="photoPick(this,'${id}','${f.kind||''}')"></label><button type="button" class="secondary" onclick="photoClear('${id}')">🗑 ছবি মুছুন</button></div></div><div class="pf-st" id="${id}_st"></div><input id="${id}" type="text" value="${esc(val)}" placeholder="অথবা গুগল ড্রাইভের ছবির লিংক বসান"></div>`;
+function photoShrink(file){return new Promise((res,rej)=>{
+ const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{URL.revokeObjectURL(u);
+  const TW=360,r=3/4,iw=im.naturalWidth,ih=im.naturalHeight;let sw=iw,sh=ih,sx=0,sy=0;
+  if(iw/ih>r){sw=ih*r;sx=(iw-sw)/2}else{sh=iw/r;sy=(ih-sh)*.2}
+  const sc=Math.min(1,TW/sw),cw=Math.max(1,Math.round(sw*sc)),ch=Math.max(1,Math.round(sh*sc)),cv=document.createElement('canvas');
+  cv.width=cw;cv.height=ch;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cw,ch);c.imageSmoothingQuality='high';c.drawImage(im,sx,sy,sw,sh,0,0,cw,ch);
+  let q=.8;const go=()=>cv.toBlob(b=>{if(!b)return rej(new Error('ছবি ছোট করা যায়নি'));if(b.size>55*1024&&q>.45){q-=.1;return go()}const fr=new FileReader();fr.onload=()=>res({size:b.size,dataUrl:fr.result});fr.readAsDataURL(b)},'image/jpeg',q);go()};
+ im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('ছবিটি পড়া যায়নি — অন্য ছবি বাছুন'))};im.src=u})}
+async function photoPick(inp,id,kind){
+ const file=inp.files&&inp.files[0];inp.value='';if(!file)return;
+ const st=$('#'+id+'_st'),url=$('#'+id),btns=[...document.querySelectorAll('#frm .fbtn button')],say2=(m,bad)=>{st.textContent=m;st.style.color=bad?'#e5483d':'var(--muted)'};
+ try{
+  btns.forEach(b=>b.disabled=true);say2('ছবি ছোট করা হচ্ছে…');
+  const r0=await photoShrink(file),kb=bn(Math.max(1,Math.round(r0.size/1024)))+' KB',pv=$('#'+id+'_pv');
+  pv.src=r0.dataUrl;pv.style.display='';$('#'+id+'_nov').style.display='none';
+  say2('গুগল ড্রাইভে সেভ হচ্ছে… ('+kb+')');
+  const r=DEMO?{url:r0.dataUrl}:await api('upload',{data:r0.dataUrl.split(',')[1],kind,name:(($('#f_name')||{}).value||'').trim()});
+  url.value=r.url;say2('✓ ছবি ড্রাইভে জমা হয়েছে ('+kb+') — এবার নিচে "সেভ করুন" চাপুন');
+ }catch(e){say2('❌ '+e.message,1)}finally{btns.forEach(b=>b.disabled=false)}
+}
+function photoClear(id){$('#'+id).value='';const pv=$('#'+id+'_pv');pv.removeAttribute('src');pv.style.display='none';$('#'+id+'_nov').style.display='';$('#'+id+'_st').textContent=''}
 function fld(f,v){
  const id='f_'+f.k,val=v==null?'':v;let inp;
  if(f.t==='chk')return `<div class="field"><label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="${id}" ${val?'checked':''} style="width:auto"> ${f.l}</label></div>`;
  if(f.t==='sel'){const o=(typeof f.o==='function'?f.o():f.o)||[];inp=`<select id="${id}" ${f.oc?`onchange="${f.oc}"`:''}>${f.opt===false?'':'<option value=""></option>'}${o.map(x=>{const a=Array.isArray(x)?x:[x,x];return `<option value="${esc(a[0])}" ${String(a[0])===String(val)?'selected':''}>${esc(a[1])}</option>`}).join('')}</select>`}
+ else if(f.t==='photo')inp=photoFld(id,val,f);
  else if(f.t==='area')inp=`<textarea id="${id}" rows="3" placeholder="${esc(f.h||'')}">${esc(val)}</textarea>`;
  else if(f.t==='days')inp=`<div class="dys" id="${id}">${WD.map(w=>`<label><input type="checkbox" value="${w}" ${(Array.isArray(val)?val:[]).includes(w)?'checked':''}>${w}</label>`).join('')}</div>`;
  else if(f.t==='slots')inp=`<div id="${id}">${(Array.isArray(val)?val:[]).map(slotRow).join('')}</div><button type="button" class="secondary" onclick="slotAdd()">➕ সারি যোগ করুন</button>`;

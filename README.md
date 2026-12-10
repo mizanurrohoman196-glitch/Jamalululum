@@ -24,6 +24,12 @@
 5. **Deploy → New deployment → Web app** — Execute as: *Me*, Who has access: *Anyone*
 6. `…/exec` দিয়ে শেষ হওয়া **Web app URL** কপি করুন
 
+### ১ক. ছবি আপলোড চালু করা (একবারই)
+ছাত্র/শিক্ষকের ফর্মে ছবি সরাসরি তুলে বা বেছে দেওয়া যায়। ছবি ছোট (৩৬০×৪৮০, প্রায় ৩০–৫০ KB) হয়ে আপনার গুগল ড্রাইভের **"জামালুল উলূম অ্যাপ — ছবি"** ফোল্ডারে জমা হয়।
+1. Apps Script এডিটরে ফাংশন তালিকা থেকে `driveAuth` বেছে **▶ Run** চাপুন → ড্রাইভের অনুমতি দিন (Allow)
+2. **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**
+3. ফোল্ডারের ছবিগুলো "লিংক আছে এমন যে কেউ দেখতে পারবে" হিসেবে সেট হয়, নইলে অ্যাপে ছবি দেখা যাবে না।
+
 > কোড বদলালে: Deploy → Manage deployments → ✏️ → Version: *New version* → Deploy (URL একই থাকে)।
 
 ### ২. ফ্রন্টএন্ড (GitHub Pages)
