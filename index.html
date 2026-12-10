@@ -19,7 +19,7 @@
 :root{--bg:#eef6f3;--card:#fff;--ink:#0f2a24;--muted:#5f7a71;--line:#d9e8e2;--soft:#dff3ec;--acc:#0a7d5f;--g1:#053c35;--g2:#0b8a69;--g3:#12b886;--gold:#f5b942;--shadow:0 12px 30px -14px rgba(8,80,62,.35),0 2px 6px rgba(8,80,62,.06);--dot:rgba(14,120,92,.26)}
 [data-theme=dark]{--bg:#06110e;--card:#0f221c;--ink:#e8f5ef;--muted:#8fb0a3;--line:#1d3a31;--soft:#143a2f;--acc:#4ee0b0;--shadow:0 12px 30px -14px rgba(0,0,0,.75);--dot:rgba(120,230,190,.15)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri','Noto Sans Bengali','Nirmala UI','Kalpurush','Siyam Rupali','Tiro Bangla',system-ui,sans-serif;transition:background .3s,color .3s}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tiro Bangla','Noto Serif Bengali','Noto Sans Bengali','Nirmala UI','Kalpurush','Siyam Rupali',serif;transition:background .3s,color .3s}
 button,input,select,textarea{font:inherit}button{cursor:pointer}
 .topbar{height:68px;background:linear-gradient(120deg,var(--g1),var(--g2));display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100% - 1100px)/2));position:sticky;top:0;z-index:30;box-shadow:0 4px 20px rgba(0,0,0,.25)}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}.madrasa-logo{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid var(--gold);flex-shrink:0}
@@ -216,6 +216,9 @@ body::before{background:radial-gradient(circle at 0% 0%,rgba(18,184,134,.22),tra
 .service:after{height:3px;left:30%;right:30%}
 .service:hover{transform:translateY(-3px)}
 .section-head{margin:18px 0 10px}.section-head h2{font-size:16px}
+
+/* ===== ফন্ট: সবকিছু টিরো বাংলা, শুধু মাদরাসার নাম আলাদা ===== */
+.brand strong,.welcome h1,#splash h1,.about-card h2,.sh-h h2{font-family:'Hind Siliguri','Noto Sans Bengali','Nirmala UI',sans-serif;font-weight:700}
 </style>
 </head>
 <body>
