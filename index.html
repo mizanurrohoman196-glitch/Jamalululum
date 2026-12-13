@@ -383,7 +383,7 @@ function tick(){
 }
 setInterval(tick,1000);
 
-const P=[['home','হোম','⌂'],['about','মাদরাসা পরিচিতি','🏫'],['notice','নোটিশ','📢'],['class','জামাত','📚'],['student','ছাত্র','🎓'],['attendance','হাজিরা','✅'],['negrani','নেগরানী','🛡️'],['teacher','শিক্ষকবৃন্দ','👳'],['routine','ক্লাস রুটিন','📅'],['result','পরীক্ষার ফলাফল','📊'],['admit','প্রবেশপত্র','🎫'],['fees','ফি ও বেতন','💳'],['acct','হিসাব','💼']];
+const P=[['home','হোম','⌂'],['about','মাদরাসা পরিচিতি','🏫'],['notice','নোটিশ','📢'],['class','জামাত','📚'],['student','ছাত্র','🎓'],['attendance','হাজিরা','✅'],['negrani','নেগরানী','🛡️'],['badri','বদরি সদস্য','🤝'],['teacher','শিক্ষকবৃন্দ','👳'],['routine','ক্লাস রুটিন','📅'],['result','পরীক্ষার ফলাফল','📊'],['admit','প্রবেশপত্র','🎫'],['fees','ফি ও বেতন','💳'],['acct','হিসাব','💼']];
 const R={
  async home(){
   const[n,t,c,s]=await Promise.all([dbList('notice').then(a=>a.filter(x=>!x.data.kind)),dbList('teacher',1),dbList('class',1),dbList('student')]),dp=ST.departments.split(',').filter(x=>x.trim()).length;
@@ -412,6 +412,15 @@ const R={
   const by=n=>s.filter(x=>(x.data.cls||'অন্যান্য')===n).sort((a,b)=>(+en(a.data.roll)||0)-(+en(b.data.roll)||0));
   return hd('ছাত্র','জামাত অনুযায়ী সকল শিক্ষার্থী।')+addBar('student','➕ নতুন ছাত্র')+(nm.length?`<div class="tabs"><button class="on" id="fc_all" onclick="fc(-1)">সব (${bn(s.length)})</button>${nm.map((n,i)=>`<button id="fc_${i}" onclick="fc(${i})">${esc(n)} (${bn(by(n).length)})</button>`).join('')}</div><input class="search" placeholder="নাম বা রোল লিখে খুঁজুন…" oninput="sq(this.value)">`+nm.map((n,i)=>`<div class="content-card cs" data-i="${i}"><h3>🎓 ${esc(n)} <span class="tag">${bn(by(n).length)} জন</span></h3>${by(n).length?`<div class="tgrid">${by(n).map(x=>`<div class="tc st" data-q="${esc((x.data.name+' '+x.data.roll+' '+x.data.father).toLowerCase())}">${x.data.photo?`<img src="${esc(pu(x.data.photo))}" alt="">`:'<div class="ph"></div>'}<strong>${esc(x.data.name)}</strong><small>রোল: ${esc(x.data.roll)}</small><small>${x.data.father?'পিতা: '+esc(x.data.father):''}</small>${x.data.phone?`<small>📞 ${esc(x.data.phone)}</small>`:''}${eb('student',x.id)}</div>`).join('')}</div>`:none}</div>`).join(''):card(none))+clsMgr(c)},
  async negrani(){await dbList('teacher');const tb=`<div class="tabs"><button class="${NG==='d'?'on':''}" onclick="NG='d';go(1)">📅 দৈনিক নেগরানী</button><button class="${NG==='e'?'on':''}" onclick="NG='e';go(1)">📝 পরীক্ষার নেগরানী</button></div>`;return hd('নেগরানী','দৈনিক ও পরীক্ষার নেগরানী ঠিক করুন, দেখুন এবং PDF/প্রিন্ট করুন।')+tb+(NG==='d'?negDaily():negExam())},
+ async badri(){const all=await dbList('badri',1),S=bdSum(all),list=BK==='m'?S.mAll:BK==='y'?S.yAll:all,L=bdSum(list);
+  const st=(ic,v,l)=>`<div class="stat"><div class="sicon">${ic}</div><strong>${v}</strong><small>${l}</small></div>`;
+  const stats=`<div class="stats">${st('🤝',bn(all.length),'মোট সদস্য')}${st('📅',tkf(S.sm),'মাসিক টাকা (প্রতি মাসে) · '+bn(S.m.length)+' জন')}${st('🗓️',tkf(S.sy),'বাৎসরিক টাকা (প্রতি বছরে) · '+bn(S.y.length)+' জন')}${st('💰',tkf(S.sm+S.sy),'সকলের মোট টাকা (মাসিক + বাৎসরিক)')}</div><p style="margin:0 0 12px;font-size:14px">📊 বছরে মোট টাকা (মাসিক × ১২ + বাৎসরিক): <b>${tkf(S.sm*12+S.sy)}</b></p>`;
+  const other=S.items.length?card(S.items.map(o=>`<div class="row"><div>${bdItemLine(o)}</div></div>`).join(''),'🌾 টাকা ছাড়া অন্য অনুদান'):'';
+  const tb=(k,l)=>`<button class="${BK===k?'on':''}" onclick="BK='${k}';go(1)">${l}</button>`;
+  const tabs=`<div class="tabs">${tb('','সব ('+bn(all.length)+')')}${tb('m','📅 মাসিক ('+bn(S.mAll.length)+')')}${tb('y','🗓️ বাৎসরিক ('+bn(S.yAll.length)+')')}</div>`;
+  const rows=list.map((x,i)=>{const d=x.data,ad=bdAddr(d);return `<div class="row bd" data-q="${esc([d.name,d.father,d.ward,d.village,d.thana,d.dist,d.mobile,d.item].join(' ').toLowerCase())}"><div style="min-width:0"><b>${bn(i+1)}. ${esc(d.name)}</b> <span class="tag">${esc(d.kind||'মাসিক')} · ${bdWhat(d)}</span>${d.father?`<br><small style="color:var(--muted)">পিতা: ${esc(d.father)}</small>`:''}${ad?`<br><small style="color:var(--muted)">📍 ${esc(ad)}</small>`:''}${d.mobile?`<br><small>📞 <a href="tel:${esc(d.mobile)}">${esc(d.mobile)}</a></small>`:''}${d.note?`<br><small style="color:var(--muted)">${esc(d.note)}</small>`:''}</div>${negBtns('badri',x.id)}</div>`}).join('');
+  const foot=list.length?`<div class="row" style="font-weight:700;border-top:2px solid var(--g3)"><div>এই তালিকার মোট টাকা (${bn(list.length)} জন)</div><span class="tag">${tkf(L.sm+L.sy)}</span></div>`+L.items.map(o=>`<div class="row"><small>${bdItemLine(o)}</small></div>`).join(''):'';
+  return hd('বদরি সদস্য','সদস্যদের তথ্য এবং মাসিক ও বাৎসরিক অনুদানের হিসাব (টাকা, চাল বা অন্য কিছু)।')+stats+other+`<p style="margin:0 0 12px;display:flex;gap:10px;flex-wrap:wrap"><button class="primary" onclick="ed('badri')">➕ নতুন সদস্য</button><button class="secondary" onclick="badriPdf()">⬇ PDF</button><button class="secondary" onclick="badriPdf(1)">🖨 প্রিন্ট</button></p>`+tabs+(all.length?`<input class="search" placeholder="নাম, পিতা, গ্রাম, মোবাইল দিয়ে খুঁজুন…" oninput="badriQ(this.value)">`:'')+card(rows?rows+foot:'<p style="margin:0;color:var(--muted)">এখনো কোনো সদস্য যোগ করা হয়নি। ➕ নতুন সদস্য চাপুন।</p>','🤝 সদস্য তালিকা')},
  async notice(){const a=await dbList('notice'),K=x=>x.data.kind||'',nn=a.filter(x=>!K(x)).length,na=a.filter(x=>K(x)==='আবেদন').length,nd=a.filter(x=>K(x)==='অনুদান').length,list=NK==='n'?a.filter(x=>!K(x)):NK==='a'?a.filter(x=>K(x)==='আবেদন'):NK==='d'?a.filter(x=>K(x)==='অনুদান'):a;
   const btns=`<p style="margin:0 0 12px;display:flex;gap:10px;flex-wrap:wrap"><button class="primary" onclick="ed('notice')">✍️ নতুন নোটিশ</button><button class="primary" style="background:linear-gradient(135deg,#6d28d9,#a78bfa);box-shadow:0 12px 24px -10px rgba(109,40,217,.8)" onclick="ed('notice',null,{form:'application',fixed:{kind:'আবেদন'}})">📝 ছুটির আবেদন</button><button class="primary" style="background:linear-gradient(135deg,#d97706,#fbbf24);box-shadow:0 12px 24px -10px rgba(217,119,6,.8)" onclick="ed('notice',null,{form:'donation',fixed:{kind:'অনুদান'}})">🤲 অনুদানের আবেদন</button></p>`;
   const tb=(k,l)=>`<button class="${NK===k?'on':''}" onclick="NK='${k}';go(1)">${l}</button>`;
@@ -844,7 +853,8 @@ const FORMS={
  due:{t:'দেনা-পাওনা',def:()=>({k:'dr',paid:'0',date:TODAY()}),
   f:[{k:'who',l:'কার সাথে (নাম)',r:1},{k:'k',l:'ধরন',t:'sel',r:1,opt:false,o:[['dr','পাওনা (আমরা পাব)'],['cr','দেনা (আমরা দেব)']]},{k:'amt',l:'মোট টাকা',t:'num',r:1},{k:'paid',l:'এ পর্যন্ত আদায় / পরিশোধ হয়েছে (মোট)',t:'num'},{k:'date',l:'তারিখ',t:'date'},{k:'cat',l:'কারণ / ধরন'},{k:'note',l:'বিবরণ'}],
   to:d=>({...d,paid:d.paid||'0'}),val:d=>+d.paid>+d.amt?'আদায়ের পরিমাণ মোট টাকার বেশি হতে পারে না':''},
- negd:{t:'দৈনিক নেগরানী',chk:()=>DBL('teacher').length?'':'আগে "শিক্ষকবৃন্দ" পাতা থেকে শিক্ষক যোগ করুন।',f:[{k:'date',l:'তারিখ',t:'date',r:1},{k:'shift',l:'বেলা',t:'sel',opt:false,o:()=>SHIFTS},{k:'tid',l:'নেগরান (শিক্ষক)',t:'sel',r:1,o:()=>tOpts()},{k:'note',l:'দায়িত্ব / মন্তব্য (ঐচ্ছিক)',h:'যেমন: ফজরের পর থেকে এশা পর্যন্ত'}],def:()=>({date:TODAY(),shift:'সারাদিন'}),to:d=>({...d,tn:tById(d.tid)}),val:d=>DBL('negd').some(x=>x.id!==FM.id&&x.data.tid===d.tid&&x.data.date===d.date&&x.data.shift===d.shift)?'এই শিক্ষক ঐ দিন ঐ বেলায় আগেই নেগরান আছেন':''},
+ badri:{t:'বদরি সদস্য',f:[{k:'name',l:'সদস্যের নাম',r:1},{k:'father',l:'পিতার নাম'},{k:'ward',l:'ওয়ার্ড নং'},{k:'village',l:'গ্রাম'},{k:'thana',l:'থানা'},{k:'dist',l:'জেলা'},{k:'mobile',l:'মোবাইল নম্বর',t:'tel'},{k:'kind',l:'মাসিক / বাৎসরিক',t:'sel',opt:false,o:()=>['মাসিক','বাৎসরিক']},{k:'item',l:'কী দেন (বস্তু)',dl:'dl_item',oi:'bdItem()',h:'টাকা, চাল, ধান, গরু…'},{k:'amt',l:'টাকার পরিমাণ',t:'num',r:1},{k:'unit',l:'একক',dl:'dl_unit',h:'যেমন: বস্তা, কেজি, মণ, টি'},{k:'note',l:'মন্তব্য (ঐচ্ছিক)'}],x:()=>`<datalist id="dl_item">${['টাকা','চাল','ধান','গম','ডাল','তেল','গরু','ছাগল'].map(s=>`<option value="${s}">`).join('')}</datalist><datalist id="dl_unit">${['বস্তা','কেজি','মণ','টি','লিটার','কুইন্টাল'].map(s=>`<option value="${s}">`).join('')}</datalist>`,init:()=>bdItem(),def:()=>{const l=DBL('badri').slice(-1)[0];return{kind:'মাসিক',item:'টাকা',thana:l?l.data.thana:'',dist:l?l.data.dist:''}},to:d=>{const it=String(d.item||'').trim(),mn=!it||it==='টাকা';return{...d,item:mn?'টাকা':it,unit:mn?'':String(d.unit||'').trim()}},val:d=>d.item!=='টাকা'&&!d.unit?'একক লিখুন (যেমন: বস্তা, কেজি, মণ)':''},
+ negd:{t:'দৈনিক নেগরানী',chk:()=>DBL('teacher').length?'':'আগে "শিক্ষকবৃন্দ" পাতা থেকে শিক্ষক যোগ করুন।',f:[{k:'date',l:'তারিখ',t:'date',r:1},{k:'shift',l:'বেলা',t:'sel',opt:false,o:()=>SHIFTS},{k:'tid',l:'নেগরান উস্তাদ (একাধিক বাছা যাবে)',t:'tpick',r:1},{k:'note',l:'দায়িত্ব / মন্তব্য (ঐচ্ছিক)',h:'যেমন: ফজরের পর থেকে এশা পর্যন্ত'}],def:()=>({date:TODAY(),shift:'সারাদিন'}),to:d=>({...d,tn:tidList(d.tid).map(tById).filter(Boolean).join('، ')}),val:d=>{const s=tidList(d.tid),c=DBL('negd').find(x=>x.id!==FM.id&&x.data.date===d.date&&x.data.shift===d.shift&&tidList(x.data.tid).some(i=>s.includes(i)));return c?tidList(c.data.tid).filter(i=>s.includes(i)).map(tById).join('، ')+' — ঐ দিন ঐ বেলায় আগেই নেগরান আছেন':''}},
  nege:{t:'পরীক্ষার নেগরানী',chk:()=>!DBL('teacher').length?'আগে "শিক্ষকবৃন্দ" পাতা থেকে শিক্ষক যোগ করুন।':!DBL('exam').length?'আগে একটি পরীক্ষা যোগ করুন।':!CLN().length?'আগে মেনু থেকে "জামাত" পাতায় গিয়ে একটি জামাত যোগ করুন।':'',f:[{k:'exam',l:'পরীক্ষা',t:'sel',r:1,opt:false,o:()=>DBL('exam').map(x=>[x.id,x.data.name+(x.data.year?' '+x.data.year:'')])},{k:'date',l:'তারিখ',t:'date',r:1},{k:'sess',l:'বেলা',t:'sel',opt:false,o:()=>SESS},{k:'cls',l:'জামাত',t:'sel',r:1,o:()=>CLN(),oc:'negKit()'},{k:'kit',l:'কিতাব',r:1,dl:'dl_kit',h:'জামাত বেছে কিতাব বাছুন বা লিখুন'},{k:'tid',l:'নেগরান (শিক্ষক)',t:'sel',r:1,o:()=>tOpts()},{k:'note',l:'হল / মন্তব্য (ঐচ্ছিক)'}],x:()=>'<datalist id="dl_kit"></datalist>',init:()=>negKit(),def:()=>{const e=DBL('exam').find(z=>z.id===NGE)||DBL('exam')[DBL('exam').length-1];return{exam:e?e.id:'',date:(e&&e.data.date)||TODAY(),sess:'সকাল'}},to:d=>({...d,tn:tById(d.tid)}),val:d=>DBL('nege').some(x=>x.id!==FM.id&&x.data.tid===d.tid&&x.data.date===d.date&&x.data.sess===d.sess)?'এই শিক্ষক ঐ দিন ঐ বেলায় আগেই অন্য কিতাবে নেগরান আছেন':''},
  year:{t:'শিক্ষাবর্ষ',f:[{k:'name',l:'নাম',r:1,h:'যেমন: ২০২৬'},{k:'start',l:'শুরুর তারিখ',t:'date',r:1},{k:'end',l:'শেষ তারিখ',t:'date',r:1},{k:'closed',l:'শিক্ষাবর্ষ বন্ধ করে দিন',t:'chk'}],val:d=>d.end<d.start?'শেষ তারিখ শুরুর আগে হতে পারে না':''},
  settings:{t:'মাদরাসার তথ্য',del:false,f:[{k:'name',l:'মাদরাসার পূর্ণ নাম'},{k:'shortName',l:'সংক্ষিপ্ত নাম (উপরের বারে দেখাবে)'},{k:'established',l:'প্রতিষ্ঠার সন'},{k:'address',l:'ঠিকানা'},{k:'director',l:'পরিচালকের নাম'},{k:'designation',l:'পরিচালকের পদবি'},{k:'phone',l:'ফোন',t:'tel'},{k:'email',l:'ইমেইল'},{k:'website',l:'ওয়েবসাইট'},{k:'departments',l:'বিভাগসমূহ (কমা দিয়ে আলাদা)',h:'নাযেরা, হিফয, কিতাব'},{k:'description',l:'পরিচিতি',t:'area'},{k:'mission',l:'লক্ষ্য',t:'area'},{k:'facilities',l:'সুযোগ-সুবিধা'},{k:'logo',l:'লোগোর লিংক',t:'url'},{k:'dirPhoto',l:'পরিচালকের ছবির লিংক',t:'url'}]},
@@ -891,10 +901,11 @@ function fld(f,v){
  if(f.t==='chk')return `<div class="field"><label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="${id}" ${val?'checked':''} style="width:auto"> ${f.l}</label></div>`;
  if(f.t==='sel'){const o=(typeof f.o==='function'?f.o():f.o)||[];inp=`<select id="${id}" ${f.oc?`onchange="${f.oc}"`:''}>${f.opt===false?'':'<option value=""></option>'}${o.map(x=>{const a=Array.isArray(x)?x:[x,x];return `<option value="${esc(a[0])}" ${String(a[0])===String(val)?'selected':''}>${esc(a[1])}</option>`}).join('')}</select>`}
  else if(f.t==='photo')inp=photoFld(id,val,f);
+ else if(f.t==='tpick')inp=tpickFld(id,val);
  else if(f.t==='area')inp=`<textarea id="${id}" rows="3" placeholder="${esc(f.h||'')}">${esc(val)}</textarea>`;
  else if(f.t==='days')inp=`<div class="dys" id="${id}">${WD.map(w=>`<label><input type="checkbox" value="${w}" ${(Array.isArray(val)?val:[]).includes(w)?'checked':''}>${w}</label>`).join('')}</div>`;
  else if(f.t==='slots')inp=`<div id="${id}">${(Array.isArray(val)?val:[]).map(slotRow).join('')}</div><button type="button" class="secondary" onclick="slotAdd()">➕ সারি যোগ করুন</button> <button type="button" class="secondary" onclick="rtKit(1)">📚 কিতাব অটো বসান</button>`;
- else{const ty=['tel','date','month','time'].includes(f.t)?f.t:'text';inp=`<input id="${id}" type="${ty}" ${f.t==='num'?'inputmode="decimal"':''} ${f.dl?`list="${f.dl}" autocomplete="off"`:''} value="${esc(val)}" placeholder="${esc(f.h||'')}">`}
+ else{const ty=['tel','date','month','time'].includes(f.t)?f.t:'text';inp=`<input id="${id}" type="${ty}" ${f.t==='num'?'inputmode="decimal"':''} ${f.dl?`list="${f.dl}" autocomplete="off"`:''} ${f.oi?`oninput="${f.oi}"`:''} value="${esc(val)}" placeholder="${esc(f.h||'')}">`}
  return `<div class="field" id="g_${f.k}"><label>${f.l}${f.r?' *':''}</label>${inp}</div>`
 }
 function openFrm(h){const f=$('#frm');f.innerHTML='<div class="fbox">'+h+'</div>';f.style.display='block';document.body.style.overflow='hidden';f.scrollTop=0}
@@ -928,6 +939,7 @@ function frmSave(){
  for(const f of F.f){
   const el=$('#f_'+f.k);if(!el)continue;let x;
   if(f.t==='days')x=[...el.querySelectorAll('input:checked')].map(i=>i.value);
+  else if(f.t==='tpick')x=[...el.querySelectorAll('input:checked')].map(i=>i.value).join(',');
   else if(f.t==='slots')x=[...el.children].map(r=>{const i=r.querySelectorAll('select,input'),k=i[0].value;return{k,d:+en(i[1].value)||KD[k][2],t:i[2].value.trim(),u:i[3].value.trim()}});
   else if(f.t==='chk')x=el.checked?'1':'';
   else{x=el.value.trim();if(f.t==='num')x=en(x).replace(/[^\d.]/g,'')}
@@ -1067,14 +1079,15 @@ async function noticeDown(id){
 let NG='d',NGM=TODAY().slice(0,7),NGE='',NGV='d';
 const SHIFTS=['সারাদিন','সকাল','দুপুর','বিকাল','রাত'],SESS=['সকাল','বিকাল'];
 const wdOf=s=>WD[new Date(s+'T00:00:00').getDay()],tOpts=()=>DBL('teacher').map(x=>[x.id,x.data.name]),tById=id=>{const t=DBL('teacher').find(z=>z.id===id);return t?t.data.name:''};
-const tNm=x=>tById(x.data.tid)||x.data.tn||'(মুছে ফেলা শিক্ষক)';
+const tidList=v=>String(v||'').split(',').map(s=>s.trim()).filter(Boolean),tNmList=x=>{const l=tidList(x.data.tid).map(tById).filter(Boolean);return l.length?l:(x.data.tn?[x.data.tn]:['(মুছে ফেলা শিক্ষক)'])},tNm=x=>tNmList(x).join('، ');
+const tpickFld=(id,val)=>{const s=tidList(val);return `<div class="dys" id="${id}">${DBL('teacher').map(x=>`<label><input type="checkbox" value="${x.id}" ${s.includes(x.id)?'checked':''}>${esc(x.data.name)}</label>`).join('')||'<small>আগে "শিক্ষকবৃন্দ" পাতা থেকে শিক্ষক যোগ করুন</small>'}</div>`};
 const nsort=(a,b)=>(a.data.date||'').localeCompare(b.data.date||'')||(SHIFTS.indexOf(a.data.shift||a.data.sess)-SHIFTS.indexOf(b.data.shift||b.data.sess))||(a.data.cls||'').localeCompare(b.data.cls||'');
 const monBn=m=>{try{return new Intl.DateTimeFormat('bn-BD',{month:'long',year:'numeric'}).format(new Date(m+'-01T00:00:00'))}catch(e){return m}};
 const negBtns=(t,id)=>`<span class="acts"><button class="secondary" onclick="ed('${t}','${id}')">✏️</button><button class="secondary" onclick="dl('${t}','${id}')">🗑</button></span>`;
 function negKit(){const c=$('#f_cls'),dl=$('#dl_kit');if(!c||!dl)return;const cl=DBL('class').find(z=>z.data.name===c.value);dl.innerHTML=((cl&&cl.data.books)||[]).map(b=>`<option value="${esc(b)}">`).join('')}
 function negDaily(){
  const all=DBL('negd'),tod=TODAY(),today=all.filter(x=>x.data.date===tod).sort(nsort),mon=all.filter(x=>(x.data.date||'').startsWith(NGM)).sort(nsort);
- const cnt={};mon.forEach(x=>{const n=tNm(x);cnt[n]=(cnt[n]||0)+1});
+ const cnt={};mon.forEach(x=>tNmList(x).forEach(n=>{cnt[n]=(cnt[n]||0)+1}));
  const todayCard=card(today.length?today.map(x=>`<div class="row"><div><b>🛡️ ${esc(tNm(x))}</b> <span class="tag">${esc(x.data.shift||'')}</span>${x.data.note?`<br><small style="color:var(--muted)">${esc(x.data.note)}</small>`:''}</div></div>`).join(''):'<p style="margin:0;color:var(--muted)">আজকের জন্য কাউকে নির্ধারণ করা হয়নি।</p>','🛡️ আজকের নেগরান — '+admD(tod));
  const ctl=`<p style="margin:0 0 12px;display:flex;gap:10px;flex-wrap:wrap"><button class="primary" onclick="ed('negd')">➕ নেগরান যোগ</button><button class="primary" style="background:linear-gradient(135deg,#0e7490,#22d3ee);box-shadow:0 12px 24px -10px rgba(14,116,144,.8)" onclick="rosterForm()">🔁 স্বয়ংক্রিয় রোস্টার</button></p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px"><input type="month" class="search" style="flex:1;min-width:150px;width:auto" value="${NGM}" onchange="NGM=this.value||NGM;go(1)"><button class="secondary" onclick="negPdf('d')">⬇ PDF</button><button class="secondary" onclick="negPdf('d',1)">🖨 প্রিন্ট</button></div>`;
  const sum=Object.keys(cnt).length?`<div style="margin:0 0 12px">${Object.entries(cnt).map(([n,k])=>`<span class="tag chip">${esc(n)} · ${bn(k)} দিন</span>`).join('')}</div>`:'';
@@ -1204,6 +1217,29 @@ async function rtPdf(kind,prev){
   else{const v=$('#rp_t').value,names=v==='*'?rtTeachers(rs):[v];secs=names.map(n=>rtSecTeacher(rs,n)).filter(Boolean);if(!secs.length)return alert('এই উস্তাদের কোনো ক্লাস পাওয়া যায়নি');
    file=v==='*'?'সকল-উস্তাদের-রুটিন':'উস্তাদ-রুটিন-'+v}
   flash('PDF তৈরি হচ্ছে…',1500);const pages=await tableBuild({sections:secs,file:file.replace(/[\\/:*?"<>|\s]+/g,'-')+'.pdf'});
+  if(prev)pgShow(pages);else{PAGES=pages;pdfDown()}
+ }catch(e){alert('PDF তৈরি হয়নি: '+e.message)}
+}
+
+/* ===== বদরি সদস্য: তথ্য ও মাসিক/বাৎসরিক অনুদানের যোগফল ===== */
+let BK='';
+const tkf=n=>'৳'+bn((+n||0).toLocaleString('en-IN'));
+const bdIsM=d=>!d.item||d.item==='টাকা';
+const bdWhat=d=>bdIsM(d)?tkf(d.amt):esc(d.item)+' '+bn(d.amt)+' '+esc(d.unit||'');
+const bdSum=a=>{const f=l=>l.reduce((s,x)=>s+(+x.data.amt||0),0),mk=x=>x.data.kind!=='বাৎসরিক',mon=a.filter(mk),yr=a.filter(x=>!mk(x)),mm=mon.filter(x=>bdIsM(x.data)),ym=yr.filter(x=>bdIsM(x.data)),items={};
+ a.filter(x=>!bdIsM(x.data)).forEach(x=>{const d=x.data,k=d.item+'|'+(d.unit||''),o=items[k]||(items[k]={item:d.item,unit:d.unit||'',m:0,y:0});if(mk(x))o.m+=+d.amt||0;else o.y+=+d.amt||0});
+ return{mAll:mon,yAll:yr,m:mm,y:ym,sm:f(mm),sy:f(ym),items:Object.values(items)}};
+const bdItemLine=o=>{const u=' '+esc(o.unit),p=[];if(o.m)p.push('মাসিক '+bn(o.m)+u);if(o.y)p.push('বাৎসরিক '+bn(o.y)+u);p.push('বছরে মোট '+bn(o.m*12+o.y)+u);return '<b>'+esc(o.item)+'</b>: '+p.join(' · ')};
+function bdItem(){const it=(($('#f_item')||{}).value||'').trim(),mn=!it||it==='টাকা',u=$('#g_unit'),l=document.querySelector('#g_amt label');if(u)u.style.display=mn?'none':'';if(l)l.textContent=mn?'টাকার পরিমাণ *':'পরিমাণ *'}
+const bdAddr=d=>[d.ward?'ওয়ার্ড '+d.ward:'',d.village,d.thana,d.dist].filter(Boolean).join(', ');
+function badriQ(v){v=v.trim().toLowerCase();document.querySelectorAll('.bd').forEach(r=>r.style.display=!v||r.dataset.q.includes(v)?'':'none')}
+async function badriPdf(prev){
+ try{const all=DBL('badri'),S=bdSum(all),list=BK==='m'?S.mAll:BK==='y'?S.yAll:all;if(!list.length)return alert('কোনো সদস্য নেই');
+  const ls=bdSum(list),rows=list.map((x,i)=>{const d=x.data;return[bn(i+1),d.name||'',d.father||'',bdAddr(d),d.mobile||'',d.kind||'মাসিক',bdIsM(d)?tkf(d.amt):(d.item+' '+bn(d.amt)+' '+(d.unit||''))]});
+  if(ls.m.length+ls.y.length)rows.push(['','মাসিক টাকা মোট','','','',bn(ls.m.length)+' জন',tkf(ls.sm)],['','বাৎসরিক টাকা মোট','','','',bn(ls.y.length)+' জন',tkf(ls.sy)],['','সকলের মোট টাকা','','','','',tkf(ls.sm+ls.sy)],['','বছরে মোট টাকা (মাসিক×১২ + বাৎসরিক)','','','','',tkf(ls.sm*12+ls.sy)]);
+  ls.items.forEach(o=>{const u=' '+o.unit;if(o.m)rows.push(['',o.item+' — মাসিক মোট','','','','',bn(o.m)+u]);if(o.y)rows.push(['',o.item+' — বাৎসরিক মোট','','','','',bn(o.y)+u]);rows.push(['',o.item+' — বছরে মোট','','','','',bn(o.m*12+o.y)+u])});
+  const o={title:'বদরি সদস্যদের তালিকা',sub:'মোট সদস্য '+bn(list.length)+' জন'+(BK==='m'?' (শুধু মাসিক)':BK==='y'?' (শুধু বাৎসরিক)':''),cols:[{h:'ক্রম',w:55},{h:'সদস্যের নাম',w:180,al:'left'},{h:'পিতার নাম',w:160,al:'left'},{h:'ঠিকানা',w:235,al:'left'},{h:'মোবাইল',w:180},{h:'ধরন',w:85},{h:'অনুদান',w:150}],rows,file:'বদরি-সদস্য-তালিকা.pdf'};
+  flash('PDF তৈরি হচ্ছে…',1500);const pages=await tableBuild(o);
   if(prev)pgShow(pages);else{PAGES=pages;pdfDown()}
  }catch(e){alert('PDF তৈরি হয়নি: '+e.message)}
 }
