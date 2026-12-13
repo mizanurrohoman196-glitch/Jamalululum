@@ -1,7 +1,7 @@
 /* সার্ভিস ওয়ার্কার — অফলাইনে অ্যাপ খোলার জন্য। Apps Script (POST) অনুরোধ কখনো ক্যাশ হয় না। */
-const CACHE = 'jamalul-ulum-v1';
+const CACHE = 'jamalul-ulum-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'logo.jpg', 'splash.jpg', 'favicon.png', 'apple-touch-icon.png',
-  'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+  'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'sign-muhtamim.png', 'sign-nazem.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));

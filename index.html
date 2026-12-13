@@ -77,7 +77,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 #shw{display:none;position:fixed;inset:0;z-index:100;background:rgba(3,20,15,.93);overflow:auto;padding:14px}.shbar{display:flex;gap:8px;justify-content:center;margin-bottom:12px;position:sticky;top:0;z-index:2}
 .sheet{background:#fff;color:#111;max-width:720px;margin:0 auto 16px;padding:26px 24px;border:3px double #0b5a45;border-radius:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sh-h{display:flex;gap:14px;align-items:center;border-bottom:2px solid #0b5a45;padding-bottom:12px}.sh-h img{width:68px;height:68px;border-radius:50%;object-fit:cover;flex-shrink:0}.sh-h h2{margin:0;font-size:21px;color:#0b5a45}.sh-h p{margin:2px 0 0;font-size:12px;color:#444}
 .sh-t{text-align:center;font-weight:700;font-size:17px;margin:14px 0;background:#0b5a45;color:#fff;padding:7px;border-radius:6px}.sh-i{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:14px;margin-bottom:12px}
-.sheet table{width:100%;border-collapse:collapse;font-size:14px}.sheet th,.sheet td{border:1px solid #333;padding:8px 10px;color:#111;background:#fff;white-space:normal}.sheet th{background:#e3f1ea}.sheet td.fl{background:#d6d6d6}.pg{display:block;width:100%;max-width:1100px;margin:0 auto 14px;background:#fff}.sheet .tt td{font-weight:700;background:#f1f6f3}.sh-d{font-size:12px;color:#444;margin-top:12px}.sh-s{display:flex;justify-content:space-between;gap:10px;margin-top:54px;font-size:13px}.sh-s div{border-top:1px solid #333;padding-top:5px;flex:0 1 120px;min-width:0;text-align:center}
+.sheet table{width:100%;border-collapse:collapse;font-size:14px}.sheet th,.sheet td{border:1px solid #333;padding:8px 10px;color:#111;background:#fff;white-space:normal}.sheet th{background:#e3f1ea}.sheet td.fl{background:#d6d6d6}.pg{display:block;width:100%;max-width:1100px;margin:0 auto 14px;background:#fff}.sheet .tt td{font-weight:700;background:#f1f6f3}.sh-d{font-size:12px;color:#444;margin-top:12px}.sh-s{display:flex;justify-content:space-between;gap:10px;margin-top:54px;font-size:13px}.sh-s div{border-top:1px solid #333;padding-top:5px;flex:0 1 120px;min-width:0;text-align:center;position:relative}.sgi{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:-4px;max-height:46px;max-width:100%;object-fit:contain;pointer-events:none}
 @media print{@page{size:A4;margin:10mm}body{overflow:visible!important;background:#fff}body>*:not(#shw){display:none!important}#shw{position:static!important;display:block!important;background:#fff;overflow:visible;padding:0}.noprint{display:none!important}.sheet{margin:0;max-width:none;break-after:page;page-break-after:always}.pg{margin:0;max-width:none;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}}
 .pgp{max-width:760px}@media print{.pgp{max-width:none;width:210mm;height:296mm}}
 .tr{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:7px 0;border-radius:14px;background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--g3)}.tr.kb{border-left-color:var(--gold);background:rgba(227,185,91,.13)}.tr.kn{border-left-color:#2a9d8f;background:rgba(42,157,143,.13)}.tr.km{border-left-color:#e07a3f;background:rgba(224,122,63,.13)}.tr.ko{border-left-color:#8a8fb0}
@@ -569,8 +569,8 @@ function drawPages(g,E){
   if((p+1)*PER>=total){
    const extra=cnt('অসম্পূর্ণ')?`, অসম্পূর্ণ: ${num(cnt('অসম্পূর্ণ'))}জন`:'';
    txt([...DIVS.map(d=>d[0]),'রাসিব','অনুপস্থিত','স্থগিত'].map(d=>`${d}: ${num(cnt(d))}জন`).join(', ')+extra+'।',X,y+30,TW,24,500,'left');
-   txt('তারিখ: ...............',W-250,H-112,320,24);txt('তারিখ: ...............',X+160,H-112,320,24);c.beginPath();c.moveTo(W-410,H-90);c.lineTo(W-90,H-90);c.stroke();txt('নাযেমে তালিমাতের স্বাক্ষর',W-250,H-66,320,24,500);c.beginPath();c.moveTo(X,H-90);c.lineTo(X+320,H-90);c.stroke();txt('মুহতামিমের স্বাক্ষর',X+160,H-66,320,24,500)}
-  if(total>PER)txt(`পৃষ্ঠা ${bn(p+1)}/${bn(Math.ceil(total/PER))}`,X,H-40,200,18,400,'left');
+   sigPut(c,SGI.n,W-250,H-92,260,58);sigPut(c,SGI.d,X+160,H-92,260,58);txt('তারিখ: ...............',W-250,H-38,320,24);txt('তারিখ: ...............',X+160,H-38,320,24);c.beginPath();c.moveTo(W-410,H-90);c.lineTo(W-90,H-90);c.stroke();txt(ST.nazem?ST.nazem+' ('+(ST.nazemDes||'নাযেমে তালিমাত')+')':'নাযেমে তালিমাতের স্বাক্ষর',W-250,H-66,320,24,500);c.beginPath();c.moveTo(X,H-90);c.lineTo(X+320,H-90);c.stroke();txt(ST.director?ST.director+' ('+(ST.designation||'মুহতামিম')+')':'মুহতামিমের স্বাক্ষর',X+160,H-66,320,24,500)}
+  if(total>PER)txt(`পৃষ্ঠা ${bn(p+1)}/${bn(Math.ceil(total/PER))}`,W/2,H-38,200,18,400,'center');
   pages.push(cv)
  }
  return pages
@@ -586,7 +586,7 @@ async function tabSheet(cls){
   const bad=ok.filter(g=>g.rows.some(r=>r.data.calc.div==='অসম্পূর্ণ'));
   if(bad.length&&!confirm('কিছু ছাত্রর সব কিতাবের নম্বর দেওয়া হয়নি ('+bad.map(g=>g.cls).join(', ')+')। তারপরও শিট তৈরি করবেন?'))return;
   await Promise.race([Promise.all([400,700].map(w=>document.fonts.load(`${w} 24px 'Tiro Bangla'`,'বাংলা'))).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
-  const pages=ok.flatMap(g=>drawPages(g,E));
+  await signImgs();const pages=ok.flatMap(g=>drawPages(g,E));
   showSh([]);PAGES=pages;PFILE=`ফলাফল-${cls||'সব জামাত'}-${E.name}`.replace(/[\\/:*?"<>|]+/g,'-')+'.pdf';
   document.head.insertAdjacentHTML('beforeend','<style id="pgcss">@media print{@page{size:A4 landscape;margin:0}}</style>');
   $('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="pdfDown()">⬇ PDF ডাউনলোড</button><button class="secondary" onclick="print()">🖨 প্রিন্ট</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+pages.map(p=>`<img class="pg" src="${p.toDataURL('image/jpeg',.95)}" alt="ফলাফল শিট">`).join('')
@@ -652,7 +652,7 @@ R.admit=async()=>{
  return hd('প্রবেশপত্র','যাদের পরীক্ষার ফি জমা হয়েছে, শুধু তাদের প্রবেশপত্র হবে। (ফি জমা দিতে "ফি ও বেতন" পাতায় যান)')+card(sel+examBar()+`<div class="warn" style="margin:10px 0 0">ফি পরিশোধকারী ${bn(P.length)} জন।</div>`+(P.length?`<p style="margin:12px 0 0"><button class="secondary" onclick="admitShow()">🎫 সবার প্রবেশপত্র ডাউনলোড</button></p>`:''))+(secs||card('এই পরীক্ষার কোনো ফি জমা দেওয়া হয়নি। "ফি ও বেতন" পাতায় ফি জমা দিলে প্রবেশপত্র তৈরি হবে।'))
 };
 function drawAdmit(c,x,y,w,h,o){
- const{s,E,p,no,logoI,photoI}=o,d=s.data,G='#0b5a45',D='#04261f',GD='#e3b95b',M='#5a7a6c';
+ const{s,E,p,no,logoI,photoI,sg}=o,d=s.data,G='#0b5a45',D='#04261f',GD='#e3b95b',M='#5a7a6c';
  const font=(sz,wt=400)=>c.font=`${wt} ${sz}px ${FONT}`;
  const txt=(t,tx,ty,max,sz,wt=400,al='center',col='#111')=>{t=String(t);font(sz,wt);while(sz>10&&c.measureText(t).width>max)font(--sz,wt);c.fillStyle=col;c.textAlign=al;c.textBaseline='middle';c.fillText(t,tx,ty)};
  const cover=(im,ix,iy,iw,ih)=>{const r=Math.max(iw/im.width,ih/im.height),sw=iw/r,sh=ih/r;c.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,ix,iy,iw,ih)};
@@ -686,10 +686,10 @@ function drawAdmit(c,x,y,w,h,o){
  const dates=E.endDate?(admD(E.date,'medium')+' – '+admD(E.endDate,'medium')):(admD(E.date)||'—'),tw=(w-90-40)/3,ty=y+534;
  [['পরীক্ষার তারিখ',dates],['সময়',E.time||'—'],['পরীক্ষার কেন্দ্র',E.venue||ST.name]].forEach((t,i)=>{const tx=x+45+i*(tw+20);rr(tx,ty,tw,70,12);c.fillStyle='rgba(255,255,255,.8)';c.fill();c.strokeStyle=G;c.lineWidth=1.6;c.stroke();c.save();rr(tx,ty,tw,70,12);c.clip();const tg=c.createLinearGradient(tx,0,tx+tw,0);tg.addColorStop(0,D);tg.addColorStop(1,'#0e6a52');c.fillStyle=tg;c.fillRect(tx,ty,tw,27);c.restore();txt(t[0],tx+tw/2,ty+14,tw-30,17,600,'center','#fff');txt(t[1],tx+tw/2,ty+50,tw-30,23,700,'center','#111')});
  const rl=(E.rules?String(E.rules).split(/\n+/).map(v=>v.trim()).filter(Boolean):ADM_RULES).slice(0,5),bw=w-90;
- rr(x+45,y+614,bw,140,12);c.fillStyle='rgba(227,185,91,.15)';c.fill();c.fillStyle=GD;rr(x+45,y+614,7,140,3);c.fill();
- txt('নির্দেশাবলী',x+68,y+635,300,21,700,'left',G);rl.forEach((t,i)=>txt(bn(i+1)+'. '+t,x+68,y+661+i*21.5,bw-40,18,400,'left','#222'));
+ rr(x+45,y+611,bw,122,12);c.fillStyle='rgba(227,185,91,.15)';c.fill();c.fillStyle=GD;rr(x+45,y+611,7,122,3);c.fill();
+ txt('নির্দেশাবলী',x+68,y+626,300,20,700,'left',G);rl.forEach((t,i)=>txt(bn(i+1)+'. '+t,x+68,y+649+i*18,bw-40,16,400,'left','#222'));
  const sx=x+w-180,sy=y+h-52,nzx=x+w/2-20;ln(x+70,sy,x+330,sy,'#333',1.2);ln(nzx-130,sy,nzx+130,sy,'#333',1.2);ln(sx-130,sy,sx+130,sy,'#333',1.2);
- txt('শ্রেণি শিক্ষকের স্বাক্ষর',x+200,sy+20,250,18,500,'center','#333');txt('নাযেমে তালিমাতের স্বাক্ষর',nzx,sy+20,250,18,500,'center','#333');txt('মুহতামিমের স্বাক্ষর',sx,sy+20,250,18,500,'center','#333');
+ sg&&(sigPut(c,sg.n,nzx,sy,210,44),sigPut(c,sg.d,sx,sy,210,44));txt('শ্রেণি শিক্ষকের স্বাক্ষর',x+200,sy+20,250,18,500,'center','#333');txt(ST.nazem?ST.nazem+' ('+(ST.nazemDes||'নাযেমে তালিমাত')+')':'নাযেমে তালিমাতের স্বাক্ষর',nzx,sy+20,300,18,500,'center','#333');txt(ST.director?ST.director+' ('+(ST.designation||'মুহতামিম')+')':'মুহতামিমের স্বাক্ষর',sx,sy+20,300,18,500,'center','#333');
  [x+200,nzx,sx].forEach(cx=>txt('তারিখ: ...............',cx,sy+40,230,14,400,'center','#666'));
  if(logoI){c.save();c.globalAlpha=.08;c.beginPath();c.arc(x+w/2,y+450,190,0,Math.PI*2);c.clip();cover(logoI,x+w/2-190,y+260,380,380);c.restore()}
  c.strokeStyle=GD;c.lineWidth=2;[[x+10,y+10,0],[x+w-10,y+10,1],[x+w-10,y+h-10,2],[x+10,y+h-10,3]].forEach(([qx,qy,q])=>{[16,26,36].forEach(r=>{c.beginPath();c.arc(qx,qy,r,q*Math.PI/2,(q+1)*Math.PI/2);c.stroke()});diamond(qx,qy,6,GD)})
@@ -702,10 +702,10 @@ async function admitShow(sids,cls){
  if(!list.length)return alert('ফি পরিশোধকারী কোনো ছাত্র পাওয়া যায়নি');
  try{
   await Promise.race([Promise.all([...[400,500,700].map(wt=>document.fonts.load(`${wt} 24px 'Tiro Bangla'`,'বাংলা')),document.fonts.load("26px 'Amiri Quran'",'بسم')]).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
-  const logoI=await logoLoad(),ph=await photosPrefetch(list.map(v=>v.s.data.photo)).then(()=>Promise.all(list.map(v=>loadPhoto(v.s.data.photo)))),W=1240,H=1754,K=1.6,pages=[];
+  const logoI=await logoLoad(),sg=await signImgs(),ph=await photosPrefetch(list.map(v=>v.s.data.photo)).then(()=>Promise.all(list.map(v=>loadPhoto(v.s.data.photo)))),W=1240,H=1754,K=1.6,pages=[];
   for(let i=0;i<list.length;i+=2){
    const cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;const c=cv.getContext('2d');c.scale(K,K);c.fillStyle='#fff';c.fillRect(0,0,W,H);
-   [0,1].forEach(j=>{const v=list[i+j];if(v)drawAdmit(c,50,38+j*852,1140,828,{s:v.s,E,p:v.p,no:admitNoOf(v.p),logoI,photoI:ph[i+j]})});
+   [0,1].forEach(j=>{const v=list[i+j];if(v)drawAdmit(c,50,38+j*852,1140,828,{s:v.s,E,p:v.p,no:admitNoOf(v.p),logoI,sg,photoI:ph[i+j]})});
    if(list[i+1]){c.setLineDash([10,8]);c.strokeStyle='#999';c.lineWidth=1;c.beginPath();c.moveTo(30,878);c.lineTo(W-30,878);c.stroke();c.setLineDash([])}
    pages.push(cv)}
   showSh([]);PAGES=pages;
@@ -820,8 +820,13 @@ function fnDue(){
 /* ===== সম্পাদনা ব্যবস্থা: যোগ, এডিট ও মোছা (সব তথ্য সংরক্ষণ হয় গুগল সীটে) ===== */
 function DBL(t){return(DB&&DB[t])||[]}
 const TODAY=()=>new Date().toLocaleDateString('en-CA');
-const SGM=()=>({n:ST.director||'',d:ST.designation||'মুহতামিম'}),SGN=()=>({n:ST.nazem||'',d:ST.nazemDes||'নাযেমে তালিমাত'});
-const shSig=l=>l.map(x=>typeof x==='string'?`<div>${x}<br><small>তারিখ: ...............</small></div>`:`<div>${x.n?`<b>${esc(x.n)}</b><br>`:''}${esc(x.d)}<br><small>তারিখ: ...............</small></div>`).join('');
+/* ===== স্বাক্ষরের ছবি: মুহতামিম ও নাযেমে তালিমাত (sign-muhtamim.png / sign-nazem.png) ===== */
+const SGF={d:'sign-muhtamim.png',n:'sign-nazem.png'},sgUrl=k=>pu(k==='d'?ST.dirSign:ST.nazemSign)||SGF[k];
+let SGI={d:null,n:null};
+async function signImgs(){const g=async k=>{const u=k==='d'?ST.dirSign:ST.nazemSign;try{if(u&&dvId(u)){await photosPrefetch([u]);return await loadPhoto(u)}return await loadImg(sgUrl(k))}catch(e){return null}};SGI={d:await g('d'),n:await g('n')};return SGI}
+const sigPut=(c,im,cx,ly,mw,mh)=>{if(!im)return;const r=Math.min(mw/im.width,mh/im.height),w=im.width*r,h=im.height*r;c.drawImage(im,cx-w/2,ly-h+5,w,h)};
+const SGM=()=>({n:ST.director||'',d:ST.designation||'মুহতামিম',i:sgUrl('d')}),SGN=()=>({n:ST.nazem||'',d:ST.nazemDes||'নাযেমে তালিমাত',i:sgUrl('n')});
+const shSig=l=>l.map(x=>typeof x==='string'?`<div>${x}<br><small>তারিখ: ...............</small></div>`:`<div>${x.i?`<img class="sgi" src="${esc(x.i)}" alt="">`:''}${x.n?`<b>${esc(x.n)}</b><br>`:''}${esc(x.d)}<br><small>তারিখ: ...............</small></div>`).join('');
 const CLN=()=>{const n=DBL('class').map(x=>x.data.name);DBL('student').forEach(s=>{const c=s.data.cls;if(c&&!n.includes(c))n.push(c)});return n};
 const NOEX='<p style="margin:0 0 10px">এখনো কোনো পরীক্ষা যোগ করা হয়নি।</p><button class="primary" onclick="ed(\'exam\')">➕ নতুন পরীক্ষা</button>';
 const eb=(t,id)=>`<div class="eb"><button class="secondary" onclick="ed('${t}','${id}')">✏️</button><button class="secondary" onclick="dl('${t}','${id}')">🗑</button></div>`;
@@ -977,7 +982,7 @@ async function noticeBuild(id){
  const x=(await dbList('notice',1)).find(r=>r.id===id);if(!x)throw new Error('নোটিশ পাওয়া যায়নি — 🔄 সিঙ্ক চাপুন');
  const d=x.data,app=d.kind==='আবেদন',don=d.kind==='অনুদান';
  await Promise.race([Promise.all([...[400,700].map(wt=>document.fonts.load(`${wt} 24px 'Tiro Bangla'`,'বাংলা')),document.fonts.load("26px 'Amiri Quran'",'بسم')]).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
- const logoI=await logoLoad();
+ const logoI=await logoLoad(),sg=await signImgs();
  const W=1240,H=1754,K=1.6,M=70,G='#0b7a5e',GD='#d9a63f',D='#053c35',FN="'Tiro Bangla','Noto Serif Bengali','Noto Sans Bengali','Nirmala UI',serif",pages=[];
  let cv,c,y;
  const T=(s,x,yy,sz,wt,al,col)=>{c.font=`${wt} ${sz}px ${FN}`;c.textAlign=al||'left';c.textBaseline='alphabetic';c.fillStyle=col||'#111';c.fillText(s,x,yy)};
@@ -1060,9 +1065,9 @@ newPage(true);
  // স্বাক্ষর
  const nm=app?(d.signer||''):(d.signer||ST.director||''),ds=app?(d.desig||''):(d.desig||ST.designation||(d.signer?'':'মুহতামিম'));
  y+=34;if(y+SG>LIM)newPage(false);
- const sx=R-170,sy=y+((app||don)?120:80);if(app||don)T('বিনীত নিবেদক,',sx,y+46,26,400,'center','#111');c.fillStyle='#333';c.fillRect(sx-150,sy,300,1.6);
+ const sx=R-170,sy=y+((app||don)?120:80);sigPut(c,app?null:(!nm||nm===ST.director)?sg.d:(nm===ST.nazem?sg.n:null),sx,sy,250,70);if(app||don)T('বিনীত নিবেদক,',sx,y+46,26,400,'center','#111');c.fillStyle='#333';c.fillRect(sx-150,sy,300,1.6);
  if(nm)T(nm,sx,sy+40,28,700,'center','#111');if(ds)T(ds,sx,sy+76,24,400,'center','#333');if(!app)T(ST.shortName||ST.name||'',sx,sy+108,22,400,'center','#555');
- if(!app){const nz=SGN(),lx=L+170;c.fillStyle='#333';c.fillRect(lx-150,sy,300,1.6);if(nz.n)T(nz.n,lx,sy+40,28,700,'center','#111');T(nz.d,lx,sy+76,24,400,'center','#333');T('তারিখ: ...............',lx,sy+142,22,400,'center','#555');T('তারিখ: ...............',sx,sy+142,22,400,'center','#555')}
+ if(!app){const nz=SGN(),lx=L+170;sigPut(c,sg.n,lx,sy,250,70);c.fillStyle='#333';c.fillRect(lx-150,sy,300,1.6);if(nz.n)T(nz.n,lx,sy+40,28,700,'center','#111');T(nz.d,lx,sy+76,24,400,'center','#333');T('তারিখ: ...............',lx,sy+142,22,400,'center','#555');T('তারিখ: ...............',sx,sy+142,22,400,'center','#555')}
  };
  rcp.forEach(r=>{const g0=pages.length;letter(r);groups.push([g0,pages.length])});
  // ফুটার
@@ -1130,7 +1135,7 @@ function pgShow(pages){
  $('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="pdfDown()">⬇ PDF ডাউনলোড</button><button class="secondary" onclick="print()">🖨 প্রিন্ট</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+pages.map(p=>`<img class="pg pgp" src="${p.toDataURL('image/jpeg',.95)}" alt="তালিকা">`).join('')}
 async function tableBuild(o){
  await Promise.race([Promise.all([...[400,700].map(wt=>document.fonts.load(`${wt} 24px 'Tiro Bangla'`,'বাংলা')),document.fonts.load("26px 'Amiri Quran'",'بسم')]).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
- const logoI=await logoLoad(),app=false;
+ const logoI=await logoLoad(),sg=await signImgs(),app=false;
  const W=1240,H=1754,K=1.6,M=70,G='#0b7a5e',GD='#d9a63f',D='#053c35',FN="'Tiro Bangla','Noto Serif Bengali','Noto Sans Bengali','Nirmala UI',serif",pages=[];
  let cv,c,y;
  const T=(s,x,yy,sz,wt,al,col)=>{c.font=`${wt} ${sz}px ${FN}`;c.textAlign=al||'left';c.textBaseline='alphabetic';c.fillStyle=col||'#111';c.fillText(s,x,yy)};
@@ -1185,7 +1190,7 @@ async function tableBuild(o){
   c.fillStyle=ri%2?'#f1f8f5':'#fff';c.fillRect(TXL,y,TW,rh);c.strokeStyle='#cfe3da';c.lineWidth=1.5;c.strokeRect(TXL,y,TW,rh);
   let x=TXL;cells.forEach((ls,i)=>{const al=o.cols[i].al||'center',ty=y+(rh-ls.length*lh)/2+25;ls.forEach((l,k)=>T(l,al==='left'?x+12:x+cw[i]/2,ty+k*lh,23,400,al,'#111'));x+=cw[i];if(i){c.strokeStyle='#cfe3da';c.beginPath();c.moveTo(x-cw[i],y);c.lineTo(x-cw[i],y+rh);c.stroke()}});
   y+=rh});
- if(o.sign!==false){y+=40;if(y+215>LIM)newPage(false);const sx=W-M-34-170,sy=y+80;c.fillStyle='#333';c.fillRect(sx-150,sy,300,1.6);if(ST.director)T(ST.director,sx,sy+40,28,700,'center','#111');T(ST.designation||'মুহতামিম',sx,sy+76,24,400,'center','#333');const nz=SGN(),lx=M+34+170;c.fillRect(lx-150,sy,300,1.6);if(nz.n)T(nz.n,lx,sy+40,28,700,'center','#111');T(nz.d,lx,sy+76,24,400,'center','#333');T('তারিখ: ...............',lx,sy+112,22,400,'center','#555');T('তারিখ: ...............',sx,sy+112,22,400,'center','#555')}
+ if(o.sign!==false){y+=40;if(y+215>LIM)newPage(false);const sx=W-M-34-170,sy=y+80;c.fillStyle='#333';c.fillRect(sx-150,sy,300,1.6);if(ST.director)T(ST.director,sx,sy+40,28,700,'center','#111');T(ST.designation||'মুহতামিম',sx,sy+76,24,400,'center','#333');const nz=SGN(),lx=M+34+170;c.fillRect(lx-150,sy,300,1.6);if(nz.n)T(nz.n,lx,sy+40,28,700,'center','#111');T(nz.d,lx,sy+76,24,400,'center','#333');T('তারিখ: ...............',lx,sy+112,22,400,'center','#555');T('তারিখ: ...............',sx,sy+112,22,400,'center','#555');sigPut(c,sg.d,sx,sy,250,70);sigPut(c,sg.n,lx,sy,250,70)}
  groups.push([g0,pages.length])});
  groups.forEach(g=>{for(let i=g[0];i<g[1];i++){c=pages[i].c;c.fillStyle=GD;c.fillRect(M,H-104,W-2*M,2);if(g[1]-g[0]>1)T('পাতা '+bn(i-g[0]+1)+' / '+bn(g[1]-g[0]),W/2,H-66,21,400,'center','#666')}});
  PFILE=o.file;return pages.map(p=>p.cv)}
