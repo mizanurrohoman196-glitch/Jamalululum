@@ -230,11 +230,15 @@ body::before{background:radial-gradient(circle at 0% 0%,rgba(18,184,134,.22),tra
 .pf-st{font-size:12px;color:var(--muted);min-height:16px;margin:0 0 8px;line-height:1.5}
 /* রুটিনের সারি: ধরন | মিনিট | ↑ ↓ ✕ — তারপর নাম ও উস্তাদ */
 .sl>select{order:1;flex:1 1 120px}.sl>input:nth-of-type(1){order:2;flex:0 0 72px}.sl>button{order:3;padding:8px 12px}.sl>input:nth-of-type(n+2){order:4;flex:1 1 44%}
+/* শিক্ষকগণের বায়োডাটা */
+.bgrp{background:var(--soft);border-radius:14px;padding:8px 12px;margin:0 0 10px}.bgrp summary{cursor:pointer;font-weight:700;color:var(--acc);padding:2px 0}
+.brow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;padding:8px;border:1px dashed var(--line);border-radius:12px;background:var(--card)}.brow button{grid-column:1/-1}
+.bnote{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.6}
 </style>
 </head>
 <body>
 <div id="splash"><div class="sp"><img src="splash.jpg" alt=""><h1>আল-জামিয়াতুল ইসলামিয়া<br>জামালুল উলূম পাথালিয়া মাদরাসা</h1><p>মাদরাসা শিক্ষা পরিবার</p></div></div>
-<script>(function(){var s=document.getElementById('splash'),t=Date.now();function h(){var w=Math.max(0,1400-(Date.now()-t));setTimeout(function(){s.className='out';setTimeout(function(){s.remove()},600)},w)}if(document.readyState==='complete')h();else addEventListener('load',h);setTimeout(function(){if(s.parentNode)s.remove()},5000)})()</script>
+<script>(function(){var s=document.getElementById('splash'),t=Date.now();function h(){var w=Math.max(0,300-(Date.now()-t));setTimeout(function(){s.className='out';setTimeout(function(){s.remove()},600)},w)}if(document.readyState==='complete')h();else addEventListener('load',h);setTimeout(function(){if(s.parentNode)s.remove()},5000)})()</script>
 <div class="app">
 <header class="topbar">
   <div class="brand"><img class="madrasa-logo" id="logoTop" src="logo.jpg" alt="লোগো"><div style="min-width:0"><strong id="brandName"></strong><small>মাদরাসা শিক্ষা পরিবার</small></div></div>
@@ -310,7 +314,7 @@ if(/[?&]r=\d+/.test(location.search))try{history.replaceState(null,'',location.p
 /* ===== সব তথ্য একবারে আনা ও ডিভাইসে জমা (অফলাইনে দেখার জন্য) ===== */
 const IDBP=new Promise(r=>{try{const q=indexedDB.open('bs_cache',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
 const idb=(m,v)=>DEMO?Promise.resolve():IDBP.then(d=>d?new Promise(r=>{try{const s=d.transaction('k',m==='get'?'readonly':'readwrite').objectStore('k'),q=m==='get'?s.get('all'):m==='set'?s.put(v,'all'):s.clear();q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch(e){r()}}):undefined);
-const READY=idb('get').then(v=>{if(v&&typeof v==='object'&&live()&&!DB){DB=v;prep()}}).catch(()=>{});
+const READY=idb('get').then(v=>{if(v&&typeof v==='object'&&tok&&!DB){DB=v;prep()}}).catch(()=>{});
 function loadAll(){
  if(LOADP)return LOADP;
  LOADP=api('all').then(d=>{const ch=!DB||JSON.stringify(DB)!==JSON.stringify(d);DB=d;idb('set',d);prep();LOADP=null;return ch}).catch(e=>{LOADP=null;throw e});
@@ -386,7 +390,7 @@ function tick(){
 }
 setInterval(tick,1000);
 
-const P=[['home','হোম','⌂'],['about','মাদরাসা পরিচিতি','🏫'],['notice','নোটিশ','📢'],['class','জামাত','📚'],['student','ছাত্র','🎓'],['attendance','হাজিরা','✅'],['negrani','নেগরানী','🛡️'],['badri','বদরি সদস্য','🤝'],['teacher','শিক্ষকবৃন্দ','👳'],['routine','ক্লাস রুটিন','📅'],['result','পরীক্ষার ফলাফল','📊'],['admit','প্রবেশপত্র','🎫'],['fees','ফি ও বেতন','💳'],['acct','হিসাব','💼']];
+const P=[['home','হোম','⌂'],['about','মাদরাসা পরিচিতি','🏫'],['notice','নোটিশ','📢'],['class','জামাত','📚'],['student','ছাত্র','🎓'],['attendance','হাজিরা','✅'],['negrani','নেগরানী','🛡️'],['badri','বদরি সদস্য','🤝'],['teacher','শিক্ষকবৃন্দ','👳'],['biodata','শিক্ষকগণের বায়োডাটা','🪪'],['routine','ক্লাস রুটিন','📅'],['result','পরীক্ষার ফলাফল','📊'],['admit','প্রবেশপত্র','🎫'],['fees','ফি ও বেতন','💳'],['acct','হিসাব','💼']];
 const R={
  async home(){
   const[n,t,c,s]=await Promise.all([dbList('notice').then(a=>a.filter(x=>!x.data.kind)),dbList('teacher',1),dbList('class',1),dbList('student')]),dp=ST.departments.split(',').filter(x=>x.trim()).length;
@@ -429,6 +433,9 @@ const R={
   const tb=(k,l)=>`<button class="${NK===k?'on':''}" onclick="NK='${k}';go(1)">${l}</button>`;
   const tabs=`<div class="tabs">${tb('','সব ('+bn(a.length)+')')}${tb('n','📢 নোটিশ ('+bn(nn)+')')}${tb('a','📝 ছুটির আবেদন ('+bn(na)+')')}${tb('d','🤲 অনুদান ('+bn(nd)+')')}</div>`;
   return hd('নোটিশ ও আবেদন','নোটিশ, ছুটির আবেদন বা অনুদানের আবেদন লিখুন, সংরক্ষণ করুন এবং PDF ডাউনলোড বা প্রিন্ট করুন।')+btns+tabs+(list.length?list.map(x=>`<div class="content-card">${nrow(x,1)}</div>`).join(''):card(none))},
+ async biodata(){const ts=await dbList('teacher',1),has=x=>x.data.bio&&Object.keys(x.data.bio).length;
+  const cards=ts.map(x=>`<div class="tc bdc" data-q="${esc([x.data.name,x.data.post,x.data.subject].join(' ').toLowerCase())}">${x.data.photo?`<img src="${esc(pu(x.data.photo))}" alt="">`:'<div class="ph"></div>'}<strong>${esc(x.data.name)}</strong><small>${esc(x.data.post||'')}</small><span class="tag" style="margin:6px auto 0;display:inline-block">${has(x)?'✓ তথ্য আছে':'তথ্য বাকি'}</span><div class="eb" style="flex-wrap:wrap;justify-content:center;margin-top:8px"><button class="primary" style="padding:6px 12px;font-size:12.5px" onclick="bioGo('${x.id}','d')">⬇ PDF</button><button class="secondary" onclick="bioGo('${x.id}','v')">👁</button><button class="secondary" onclick="bioEdit('${x.id}')">✏️ তথ্য</button></div></div>`).join('');
+  return hd('শিক্ষকগণের বায়োডাটা','শিক্ষকবৃন্দ পাতার নাম, ছবি ও মোবাইল নিজে আসে। বাকি তথ্য লিখে PDF ডাউনলোড করুন।')+(ts.length?`<p style="margin:0 0 12px;display:flex;gap:10px;flex-wrap:wrap"><button class="primary" onclick="bioAll('d')">⬇ সবার বায়োডাটা (এক PDF)</button><button class="secondary" onclick="bioAll('v')">🖨 প্রিন্ট</button></p><input class="search" placeholder="নাম দিয়ে খুঁজুন…" oninput="bioQ(this.value)">`:'')+card(ts.length?`<div class="tgrid">${cards}</div>`:'<p style="margin:0;color:var(--muted)">আগে মেনু থেকে "শিক্ষকবৃন্দ" পাতায় গিয়ে শিক্ষক যোগ করুন।</p>')},
  async teacher(){const a=await dbList('teacher',1);return hd('শিক্ষকবৃন্দ','সম্মানিত শিক্ষক ও কর্মকর্তাদের পরিচিতি।')+addBar('teacher','➕ নতুন শিক্ষক')+card(a.length?`<div class="tgrid">${a.map(x=>`<div class="tc">${x.data.photo?`<img src="${esc(pu(x.data.photo))}" alt="">`:'<div class="ph"></div>'}<strong>${esc(x.data.name)}</strong><small>${esc(x.data.post)}</small><small>${esc(x.data.subject)}</small>${x.data.phone?`<small>📞 ${esc(x.data.phone)}</small>`:''}${eb('teacher',x.id)}</div>`).join('')}</div>`:none)},
  async routine(){return pubRoutine()},
  async attendance(){
@@ -521,7 +528,8 @@ function shHTML(x){
  return `<div class="sheet"><div class="sh-h"><img src="${logo()}" alt=""><div><h2>${esc(ST.name)}</h2><p>${esc(ST.address)}</p>${ST.phone?`<p>মোবাইল: ${esc(ST.phone)}</p>`:''}</div></div><div class="sh-t">রেজাল্ট সিট — ${esc(d.exam)}</div><div class="sh-i"><div>নাম: <b>${esc(d.name)}</b></div><div>জামাত: <b>${esc(d.cls)}</b></div><div>রোল: <b>${esc(bn(d.roll))}</b></div><div>${d.father?'পিতার নাম: <b>'+esc(d.father)+'</b>':''}</div>${d.year?`<div>সন: <b>${esc(d.year)}</b></div>`:''}</div><table><tr><th style="width:60px">ক্রমিক</th><th>কিতাব</th><th style="width:130px">প্রাপ্ত নম্বর</th></tr>${has?bk.map((b,i)=>`<tr><td>${bn(i+1)}</td><td>${esc(b)}</td><td class="${fl.includes(b)?'fl':''}">${esc(show(sb[b]))}</td></tr>`).join('')+tr('মোট নম্বর',esc(nb(d.marks||'')))+tr('গড় নম্বর',esc(nb(d.avg||''))):tr('ফলাফল',esc(nb(d.marks||'')))}${c.div?tr('বিভাগ',esc(c.div)):''}${c.pos?tr('মেধাস্থান',od(c.pos)):''}</table><div class="sh-d">প্রদানের তারিখ: ${new Intl.DateTimeFormat('bn-BD',{dateStyle:'long'}).format(new Date())}</div><div class="sh-s">${shSig(['শ্রেণি শিক্ষক','অভিভাবক',SGN(),SGM()])}</div></div>`}
 function showSh(a){$('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="print()">🖨 প্রিন্ট / PDF সংরক্ষণ</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+a.map(shHTML).join('');$('#shw').style.display='block';document.body.style.overflow='hidden';$('#shw').scrollTop=0}
 function showHTML(h){$('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="print()">🖨 প্রিন্ট / PDF সংরক্ষণ</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+h;$('#shw').style.display='block';document.body.style.overflow='hidden';$('#shw').scrollTop=0}
-function shClose(){$('#pgcss')?.remove();PAGES=[];$('#shw').style.display='none';$('#shw').innerHTML='';document.body.style.overflow=''}
+let BIOBACK=false;
+function shClose(){$('#pgcss')?.remove();PAGES=[];$('#shw').style.display='none';$('#shw').innerHTML='';document.body.style.overflow='';if(BIOBACK){BIOBACK=false;const f=$('#frm');if(f&&f.innerHTML){f.style.display='block';document.body.style.overflow='hidden'}}}
 function sheet(id){const x=RES.find(r=>r.id===id);if(!x)return;const g=calcExam(RES,exKey(x)).find(g=>g.cls===x.data.cls);showSh([g.rows.find(r=>r.id===id)])}
 function sheetAll(){const o=CLS.map(c=>c.data.name),a=calcExam(RES,GE).sort((p,q)=>o.indexOf(p.cls)-o.indexOf(q.cls)).flatMap(g=>g.rows.sort((p,q)=>(+en(p.data.roll)||0)-(+en(q.data.roll)||0)));a.length?showSh(a):alert('এই পরীক্ষার কোনো ফলাফল নেই')}
 /* --- ফলাফল পাতা --- */
@@ -1161,7 +1169,7 @@ async function tableBuild(o){
  const newPage=first=>{
   cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;c=cv.getContext('2d');c.scale(K,K);
   c.fillStyle='#fff';c.fillRect(0,0,W,H);
-  if(logoI){c.save();c.globalAlpha=.06;c.beginPath();c.arc(W/2,H/2+40,270,0,Math.PI*2);c.clip();cov(logoI,W/2-270,H/2-230,540,540);c.restore()}
+  if(logoI&&!o.wmTop){c.save();c.globalAlpha=.06;c.beginPath();c.arc(W/2,H/2+40,270,0,Math.PI*2);c.clip();cov(logoI,W/2-270,H/2-230,540,540);c.restore()}
   c.strokeStyle=G;c.lineWidth=5;c.strokeRect(34,34,W-68,H-68);c.strokeStyle=GD;c.lineWidth=2;c.strokeRect(47,47,W-94,H-94);
   [[34,34],[W-34,34],[W-34,H-34],[34,H-34]].forEach(q=>dia(q[0],q[1],9));
   pages.push({cv,c});
@@ -1195,7 +1203,9 @@ async function tableBuild(o){
   y+=rh});
  if(o.sign!==false){y+=40;if(y+215>LIM)newPage(false);const sx=W-M-34-170,sy=y+80;c.fillStyle='#333';c.fillRect(sx-150,sy,300,1.6);if(ST.director)T(ST.director,sx,sy+40,28,700,'center','#111');T(ST.designation||'মুহতামিম',sx,sy+76,24,400,'center','#333');const nz=SGN(),lx=M+34+170;c.fillRect(lx-150,sy,300,1.6);if(nz.n)T(nz.n,lx,sy+40,28,700,'center','#111');T(nz.d,lx,sy+76,24,400,'center','#333');T('তারিখ: ...............',lx,sy+112,22,400,'center','#555');T('তারিখ: ...............',sx,sy+112,22,400,'center','#555');sigPut(c,sg.d,sx,sy,250,70);sigPut(c,sg.n,lx,sy,250,70)}
  groups.push([g0,pages.length])});
- groups.forEach(g=>{for(let i=g[0];i<g[1];i++){c=pages[i].c;c.fillStyle=GD;c.fillRect(M,H-104,W-2*M,2);if(g[1]-g[0]>1)T('পাতা '+bn(i-g[0]+1)+' / '+bn(g[1]-g[0]),W/2,H-66,21,400,'center','#666')}});
+ groups.forEach(g=>{for(let i=g[0];i<g[1];i++){c=pages[i].c;
+   /* জলছাপ টেবিলের উপরে হালকা করে, যাতে সারির রঙে ঢাকা না পড়ে */
+   if(o.wmTop&&logoI){c.save();c.globalAlpha=.1;c.beginPath();c.arc(W/2,H/2+40,300,0,Math.PI*2);c.clip();cov(logoI,W/2-300,H/2-260,600,600);c.restore()}c.fillStyle=GD;c.fillRect(M,H-104,W-2*M,2);if(g[1]-g[0]>1)T('পাতা '+bn(i-g[0]+1)+' / '+bn(g[1]-g[0]),W/2,H-66,21,400,'center','#666')}});
  PFILE=o.file;return pages.map(p=>p.cv)}
 async function negPdf(kind,prev){
  try{let o;
@@ -1205,7 +1215,7 @@ async function negPdf(kind,prev){
    let pd='',ps='';const rr=rows.map(x=>{const d=x.data,nd=d.date!==pd,ns=nd||d.sess!==ps;pd=d.date;ps=d.sess;return[nd?admD(d.date):'',nd?wdOf(d.date):'',ns?(d.sess||''):'',d.cls||'',d.kit||'',tNm(x)+(d.note?'\n'+d.note:'')]});
    const nm=ex.data.name+(ex.data.year?' '+ex.data.year:'');
    o={title:'পরীক্ষার নেগরানী তালিকা',sub:nm+(ex.data.date?' · '+admD(ex.data.date)+(ex.data.endDate?' থেকে '+admD(ex.data.endDate):''):''),cols:[{h:'তারিখ',w:250},{h:'বার',w:150},{h:'বেলা',w:100},{h:'জামাত',w:170},{h:'কিতাব',w:190},{h:'নেগরান',w:220,al:'left'}],rows:rr,file:'পরীক্ষার-নেগরানী-'+nm.replace(/[\\/:*?"<>|\s]+/g,'-')+'.pdf'}}
-  flash('PDF তৈরি হচ্ছে…',1500);const pages=await tableBuild(o);
+  o.wmTop=true;flash('PDF তৈরি হচ্ছে…',1500);const pages=await tableBuild(o);
   if(prev)pgShow(pages);else{PAGES=pages;pdfDown()}
  }catch(e){alert('PDF তৈরি হয়নি: '+e.message)}
 }
@@ -1256,6 +1266,125 @@ async function badriPdf(prev){
   if(prev)pgShow(pages);else{PAGES=pages;pdfDown()}
  }catch(e){alert('PDF তৈরি হয়নি: '+e.message)}
 }
+
+/* ===== শিক্ষকগণের বায়োডাটা: নাম, ছবি ও মোবাইল শিক্ষকবৃন্দের তালিকা থেকে অটো; বাকি তথ্য শিক্ষকের রেকর্ডে (bio) জমা ===== */
+const BFONT="'Tiro Bangla','Noto Serif Bengali',Nikosh,SolaimanLipi,Kalpurush,'Noto Sans Bengali','Nirmala UI',FreeSerif,serif";
+const BGROUPS=[['আবেদনের অংশ',[['to0','সম্বোধন'],['to1','প্রাপক'],['to2','প্রতিষ্ঠান'],['to3','ঠিকানা'],['subject','বিষয়'],['salute','সম্ভাষণ'],['body','মূল বক্তব্য',1]],0],
+ ['ব্যক্তিগত তথ্য',[['dob','জন্ম তারিখ'],['nid','জাতীয় পরিচয়পত্র নম্বর'],['nation','জাতীয়তা'],['blood','রক্তের গ্রুপ'],['mobile','মোবাইল (ফাঁকা থাকলে শিক্ষকের মোবাইল)'],['father','পিতার নাম'],['fjob','পিতার পেশা'],['mother','মাতার নাম'],['mjob','মাতার পেশা'],['marital','বৈবাহিক অবস্থা'],['siblings','ভাই-বোন সংখ্যা']],1],
+ ['স্থায়ী ঠিকানা',[['pvill','সাং'],['ppost','ডাকঘর'],['pthana','থানা/উপজেলা'],['pdist','জেলা']],1],
+ ['বর্তমান ঠিকানা',[['cvill','সাং'],['cpost','ডাকঘর'],['cthana','থানা/উপজেলা'],['cdist','জেলা']],0]];
+const BTABLES={edu:['শিক্ষাগত যোগ্যতা',['পরীক্ষার নাম','বিভাগ','পরীক্ষার সন','শিক্ষা প্রতিষ্ঠান / বোর্ড','ফলাফল']],exp:['অভিজ্ঞতা',['দায়িত্ব পালন','মাদরাসা','সময়কাল']]};
+const bioDef=()=>({to0:'বরাবর,',to1:'মুহতারাম মুহতামিম সাহেব জিদা মাজদুকুম,',to2:ST.name||'',to3:ST.address||'',subject:'বিষয়:- সহকারী শিক্ষক পদে নিয়োগ নবায়নের আবেদন পত্র।',salute:'জনাব,',body:'মুহতামিম সাহেবের সমীপে বিনিত আরজ এই যে, আমি আপনার জামিয়ায় শূন্যপদে সহকারী শিক্ষক হিসাবে নিয়োগ নবায়নের জন্য আমার জীবন বৃত্তান্ত পেশ করলাম।',dob:'',nid:'',nation:'বাংলাদেশী',blood:'',mobile:'',father:'',fjob:'',mother:'',mjob:'',marital:'',siblings:'',pvill:'',ppost:'',pthana:'',pdist:'',cvill:'',cpost:'',cthana:'',cdist:'',edu:[['তাকমীল','','','',''],['আলিম','','','',''],['দাখিল','','','',''],['জে ডি সি','','','','']],exp:[['','','']]});
+function bioData(t,b){const d=bioDef(),x=b||t.data.bio||{},D={...d};
+ Object.keys(d).forEach(k=>{if(k!=='edu'&&k!=='exp'&&x[k]!==undefined&&x[k]!=='')D[k]=x[k]});
+ D.edu=Array.isArray(x.edu)?x.edu:d.edu;D.exp=Array.isArray(x.exp)?x.exp:d.exp;
+ D.name=t.data.name||'';D.mobile=x.mobile||t.data.phone||'';return D}
+function bioDraw(canvas,scale,D,photo){
+  const W = 1125, H = 1591, FONT = BFONT;
+  canvas.width = W*scale; canvas.height = H*scale;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0,0,canvas.width,canvas.height);
+  const eduH = 39*D.edu.length, expTop = 1262 + Math.max(0, eduH-156) + Math.min(0, eduH-156);
+  const bottom = expTop + 34 + 40*D.exp.length + 40;
+  const fit = Math.min(1, (H+10)/bottom);           // সারি বেশি হলে এক পাতায় ছোট হবে
+  g.setTransform(scale*fit,0,0,scale*fit, scale*(W/2 - 595*fit), -10*scale*fit);
+  g.fillStyle = g.strokeStyle = "#111"; g.lineWidth = 1; g.textBaseline = "alphabetic";
+
+  const text = (s,x,y,max=900,size=20,align="left") => {
+    s = String(s ?? "");
+    g.font = `${size}px ${FONT}`;
+    while (size > 9 && g.measureText(s).width > max) g.font = `${--size}px ${FONT}`;
+    g.textAlign = align; g.fillText(s,x,y,max);
+  };
+  const val = (s,x,y,max) => text(": " + (s||""), x, y, max);
+
+  // সব কলাম একই রেখায়: বাম ৭০, ডান ১১২০
+  text(D.to0,70,166);
+  text(D.to1,130,197,790); text(D.to2,130,228,790); text(D.to3,130,259,790);
+  g.strokeRect(954,130,166,180);
+  if (photo) {
+    const r = Math.max(166/photo.width, 180/photo.height), sw = 166/r, sh = 180/r;
+    g.drawImage(photo,(photo.width-sw)/2,(photo.height-sh)/2,sw,sh,955,131,164,178);
+  } else text("ছবি",1037,231,150,23,"center");
+  text(D.subject,70,321,1050);
+  text(D.salute,70,383);
+
+  g.font = `20px ${FONT}`; g.textAlign = "left";
+  let line = "", y = 414, x = 130;
+  for (const w of String(D.body).split(/\s+/)) {
+    const t = line ? line+" "+w : w;
+    if (line && g.measureText(t).width > 1120-x) { g.fillText(line,x,y); line = w; x = 70; y += 31; }
+    else line = t;
+  }
+  g.fillText(line,x,y,1120-x);
+
+  text("পূর্ণ নাম",70,560); val(D.name,270,560,270);
+  text("জন্ম তারিখ",560,560); val(D.dob,890,560,230);
+  text("জাতীয় পরিচয়পত্র নম্বর",70,615,195); text(":",270,615);
+  const nid = Array.from(String(D.nid).replace(/\s/g,""));
+  const n = Math.max(nid.length,10), bw = Math.min(33, 320/n);
+  for (let i=0;i<n;i++){ g.strokeRect(560+i*bw,593,bw,31); text(nid[i]||"",560+i*bw+bw/2,615,bw-2,20,"center"); }
+  val(D.nation,890,615,230);
+
+  [["রক্তের গ্রুপ",D.blood],["পিতার নাম",D.father],["মাতার নাম",D.mother],["বৈবাহিক অবস্থা",D.marital],["ভাই-বোন সংখ্যা",D.siblings]]
+    .forEach(([l,v],i)=>{ text(l,70,678+i*31,190); val(v,270,678+i*31,270); });
+  [["মোবাইল",D.mobile],["পেশা",D.fjob],["পেশা",D.mjob]].forEach(([l,v],i)=>{ text(l,560,678+i*31); val(v,890,678+i*31,230); });
+
+  [["স্থায়ী ঠিকানা :","p",865],["বর্তমান ঠিকানা :","c",927]].forEach(([title,p,y])=>{
+    text(title,70,y,190);
+    text("সাং",270,y); val(D[p+"vill"],430,y,330);
+    text("ডাকঘর",780,y); val(D[p+"post"],890,y,230);
+    text("থানা/উপজেলা",270,y+31); val(D[p+"thana"],430,y+31,330);
+    text("জেলা",780,y+31); val(D[p+"dist"],890,y+31,230);
+  });
+
+  const table = (x,top,cols,head,rows,headH,rowH,leftHead) => {
+    const total = cols.reduce((a,b)=>a+b,0);
+    [head,...rows].forEach((r,i)=>{
+      const ry = i ? top+headH+(i-1)*rowH : top, h = i ? rowH : headH;
+      let cx = x;
+      cols.forEach((w,j)=>{
+        g.strokeRect(cx,ry,w,h);
+        const l = leftHead && ((i===0 && j===0) || (i>0 && j===1));
+        text(r[j], l ? cx+10 : cx+w/2, ry+h/2+7, w-12, 20, l ? "left" : "center");
+        cx += w;
+      });
+    });
+    return total;
+  };
+  text("শিক্ষাগত যোগ্যতার বিবরণ :",70,1009);
+  table(70,1021,[251,188,132,340,139],BTABLES.edu[1],D.edu,39,39,false);
+  const ey = 1262 + eduH - 156;
+  text("অভিজ্ঞতার বিবরণ:",70,ey);
+  table(70,ey+22,[197,736,117],BTABLES.exp[1],D.exp,38,40,true);
+}
+async function bioPages(items){
+ await Promise.race([document.fonts.load("400 20px 'Tiro Bangla'",'বাংলা').catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
+ await photosPrefetch(items.map(i=>i.t.data.photo));
+ const out=[];for(const i of items){const im=i.t.data.photo?await loadPhoto(i.t.data.photo):null,c=document.createElement('canvas');bioDraw(c,1.8,bioData(i.t,i.b),im);out.push(c)}
+ return out}
+const bioFile=n=>'বায়োডাটা-'+String(n||'শিক্ষক').replace(/[\\/:*?"<>|\s]+/g,'-')+'.pdf';
+async function bioGo(id,mode,fromForm){
+ try{const t=DBL('teacher').find(x=>x.id===id);if(!t)return alert('শিক্ষক পাওয়া যায়নি — 🔄 সিঙ্ক চাপুন');
+  const b=fromForm?bioRead(t):null;flash('বায়োডাটা তৈরি হচ্ছে…',1800);const pages=await bioPages([{t,b}]);PFILE=bioFile(t.data.name);
+  if(mode==='v'){if(fromForm){$('#frm').style.display='none';BIOBACK=true}pgShow(pages)}else{PAGES=pages;pdfDown()}
+ }catch(e){alert('বায়োডাটা তৈরি হয়নি: '+e.message)}}
+async function bioAll(mode){
+ try{const ts=DBL('teacher');if(!ts.length)return alert('কোনো শিক্ষক নেই');flash('সব শিক্ষকের বায়োডাটা তৈরি হচ্ছে…',2500);const pages=await bioPages(ts.map(t=>({t,b:null})));PFILE='শিক্ষকগণের-বায়োডাটা.pdf';
+  if(mode==='v')pgShow(pages);else{PAGES=pages;pdfDown()}
+ }catch(e){alert('বায়োডাটা তৈরি হয়নি: '+e.message)}}
+const bioRow=(key,heads,r)=>`<div class="brow">${heads.map((h,j)=>`<input placeholder="${esc(h)}" title="${esc(h)}" value="${esc((r||[])[j]||'')}">`).join('')}<button type="button" class="secondary" onclick="this.parentNode.remove()">✕ সারি মুছুন</button></div>`;
+function bioAddRow(key){$('#bt_'+key).insertAdjacentHTML('beforeend',bioRow(key,BTABLES[key][1],[]))}
+function bioEdit(id){
+ const t=DBL('teacher').find(x=>x.id===id);if(!t)return;const D=bioData(t);
+ const fld=([k,l,ta])=>`<div class="field"><label>${l}</label>${ta?`<textarea id="b_${k}" rows="4">${esc(D[k]||'')}</textarea>`:`<input id="b_${k}" value="${esc(D[k]||'')}">`}</div>`;
+ const grp=([title,fs,op])=>`<details class="bgrp" ${op?'open':''}><summary>${title}</summary>${fs.map(fld).join('')}</details>`;
+ const tbl=k=>`<details class="bgrp" open><summary>${BTABLES[k][0]}</summary><div id="bt_${k}">${D[k].map(r=>bioRow(k,BTABLES[k][1],r)).join('')}</div><button type="button" class="secondary" onclick="bioAddRow('${k}')">+ নতুন সারি</button></details>`;
+ openFrm(`<h3>🪪 বায়োডাটা — ${esc(t.data.name)}</h3><p class="bnote">নাম, ছবি ও মোবাইল "শিক্ষকবৃন্দ" পাতা থেকে নিজে আসে (ছবি বদলাতে ওখানে ✏️ চাপুন)। বাকি তথ্য এখানে লিখে সেভ করুন।</p>${BGROUPS.map(grp).join('')}${tbl('edu')}${tbl('exp')}<div class="fbtn"><button class="primary" onclick="bioSave('${id}')">💾 সেভ করুন</button><button class="secondary" onclick="bioGo('${id}','v',1)">👁 প্রিভিউ</button><button class="secondary" onclick="bioGo('${id}','d',1)">⬇ PDF</button><button class="secondary" onclick="frmClose()">বাতিল</button></div><p class="msg" id="frm_m"></p>`)}
+function bioRead(t){const b={};BGROUPS.forEach(g=>g[1].forEach(([k])=>{const e=$('#b_'+k);b[k]=e?e.value.trim():''}));if(b.mobile===(t.data.phone||''))b.mobile='';
+ Object.keys(BTABLES).forEach(k=>{b[k]=[...document.querySelectorAll('#bt_'+k+' .brow')].map(r=>[...r.querySelectorAll('input')].map(i=>i.value.trim())).filter(r=>r.some(Boolean))});return b}
+function bioSave(id){const t=DBL('teacher').find(x=>x.id===id);if(!t)return;runOps([{op:'save',type:'teacher',id:id,data:{...t.data,bio:bioRead(t)}}],'বায়োডাটা সেভ হয়েছে')}
+function bioQ(v){v=v.trim().toLowerCase();document.querySelectorAll('.bdc').forEach(r=>r.style.display=!v||r.dataset.q.includes(v)?'':'none')}
 
 function clsMove(id,d){const a=DBL('class'),i=a.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=a.length)return;
  runOps([{op:'save',type:'class',id:a[i].id,data:a[j].data},{op:'save',type:'class',id:a[j].id,data:a[i].data}],'ক্রম বদলেছে')}
@@ -1374,10 +1503,18 @@ function LOCAL_DB(){
  }}
 
 /* ===== পাতা চালানো ===== */
-let NAV=0,AUTO=0;
+let NAV=0,AUTO=0,RENEW=0;
+async function renew(){
+ if(RENEW||!navigator.onLine)return;RENEW=1;
+ try{tok=await api('login',{password:''});localStorage.bs_tok=tok;if(await loadAll())go(1)}
+ catch(e){if(!/সংযোগ হয়নি/.test(e.message)&&!live()){showLogin();syncUI()}}
+ finally{RENEW=0}
+}
 async function go(silent){
  if(!API&&!DEMO){showSetup();syncUI();return}
- if(!live()){
+ if(!live()){await READY}
+ if(!live()&&tok&&DB){renew()}   /* আগে জমা তথ্য দেখাবে, পেছনে সেশন নবায়ন */
+ else if(!live()){
   /* পাসওয়ার্ড সেট না থাকলে নিজে থেকেই ঢোকে; সেট থাকলে লগইন পাতা আসে */
   if(AUTO){showLogin();syncUI();return}
   AUTO=1;$('#view').innerHTML='<div class="placeholder">লোড হচ্ছে…</div>';
@@ -1425,7 +1562,7 @@ $('#appv').textContent=APPV;syncUI();try{if(sessionStorage.bs_ref){sessionStorag
 prep();go();
 setInterval(()=>{if(!document.hidden&&live())loadAll().then(ch=>{if(ch)go(1)}).catch(()=>{})},120000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live()&&DB)loadAll().then(ch=>{if(ch)go(1)}).catch(()=>{})});
-addEventListener('online',()=>{syncUI();if(live())loadAll().then(ch=>{if(ch)go(1)}).catch(()=>{})});
+addEventListener('online',()=>{syncUI();if(!live()&&tok&&DB)renew();if(live())loadAll().then(ch=>{if(ch)go(1)}).catch(()=>{})});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script>
 </body>
